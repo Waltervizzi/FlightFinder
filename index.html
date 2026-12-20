@@ -297,8 +297,7 @@
   .plan-empty{border:2px dashed var(--line);border-radius:16px;padding:18px;margin-top:16px;color:var(--muted)}
   .plan-empty strong{color:var(--ink)}
   section.maps{padding:22px;margin-bottom:18px}
-  .maps-head h2{margin:0 0 6px;font-size:1.5rem;letter-spacing:-.01em}
-  .maps-head p{color:var(--muted);margin:0;max-width:66ch}
+  .maps-head h2{margin:0;font-size:1.5rem;letter-spacing:-.01em}
   .map-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 14px}
   .map-tab{flex:1 1 200px;padding:13px 18px;font-size:1.02rem;border-radius:14px}
   .map-tab[aria-selected="true"].ivao{background:var(--ivao);border-color:var(--ivao);color:var(--on-accent)}
@@ -461,7 +460,6 @@
   <section class="card maps" id="mappe" aria-label="Mappe live delle due reti">
     <div class="maps-head">
       <h2>Mappe live</h2>
-      <p>Qui dentro trovi la mappa <strong>WebEye di IVAO</strong>, incorporata e navigabile senza uscire dall’app, e la mappa live del traffico <strong>VATSIM</strong> in stile VATSIM Radar: base tutta nera, <strong>confini degli stati grigetti tenui e solo i nomi delle nazioni</strong> (niente nomi di città), aerei in volo blu e <strong>settori ATC attivi disegnati</strong> con i loro confini ed etichette. VATSIM Radar non permette di incorporare la sua mappa in altre pagine (la concede solo a siti autorizzati), quindi per le sue funzioni complete trovi il pulsante per aprirlo a tutto schermo. Tocca una scheda per cambiare rete.</p>
     </div>
     <div class="map-tabs" role="tablist" aria-label="Scegli la mappa">
       <button type="button" class="map-tab ivao" role="tab" id="tabIvaoMap" aria-selected="true" aria-controls="panelIvaoMap" data-map="ivao">IVAO · WebEye</button>
@@ -4231,14 +4229,6 @@ setTimeout(function(){
   "Mappe live delle due reti": "Live maps of the two networks",
   "Mappe live": "Live maps",
   "Mappa live": "Live map",
-  "Qui dentro trovi la mappa": "In here you'll find the",
-  "WebEye di IVAO": "IVAO WebEye map",
-  ", incorporata e navigabile senza uscire dall’app, e la mappa live del traffico": ", embedded and browsable without leaving the app, and the live",
-  "in stile VATSIM Radar: base tutta nera,": "traffic map in VATSIM Radar style: all-black base,",
-  "confini degli stati grigetti tenui e solo i nomi delle nazioni": "faint grey country borders and country names only",
-  "(niente nomi di città), aerei in volo blu e": "(no city names), blue aircraft in flight and",
-  "settori ATC attivi disegnati": "active ATC sectors drawn",
-  "con i loro confini ed etichette. VATSIM Radar non permette di incorporare la sua mappa in altre pagine (la concede solo a siti autorizzati), quindi per le sue funzioni complete trovi il pulsante per aprirlo a tutto schermo. Tocca una scheda per cambiare rete.": "with their boundaries and labels. VATSIM Radar does not allow its map to be embedded in other pages (it only grants that to authorised sites), so for its full features you'll find the button to open it full screen. Tap a tab to switch network.",
   "Scegli la mappa": "Choose the map",
   "VATSIM · Mappa live": "VATSIM · Live map",
   "Mappa ufficiale": "Official",
@@ -4810,10 +4800,6 @@ fr:[
 "Thème","Clair","Sombre","Total des heures","Total des heures de pilote · IVAO + VATSIM",
 "Pour commencer, saisissez votre VID IVAO et votre CID VATSIM dans les Paramètres en bas de la page.",
 "Total des heures ATC","Pilote + ATC","Soit","Copier le résumé","Cartes en direct des deux réseaux","Cartes en direct","Carte en direct",
-"Vous trouverez ici la carte","WebEye d’IVAO",", intégrée et navigable sans quitter l’application, et la carte en direct du trafic",
-"dans le style de VATSIM Radar : fond entièrement noir,","frontières des pays en gris clair et uniquement les noms des pays",
-"(aucun nom de ville), avions en vol en bleu et","secteurs ATC actifs dessinés",
-"avec leurs limites et étiquettes. VATSIM Radar ne permet pas d’intégrer sa carte à d’autres pages (uniquement aux sites autorisés) ; pour ses fonctions complètes, utilisez le bouton pour l’ouvrir en plein écran. Touchez un onglet pour changer de réseau.",
 "Choisir la carte","VATSIM · Carte en direct","Carte officielle",
 "intégrée ci-dessous : trafic, contrôleurs et secteurs en temps réel. Si elle reste vide, appuyez sur « Recharger la carte » ou ouvrez-la en plein écran.",
 "Carte en direct IVAO WebEye","Se connecter à IVAO WebEye (plein écran) ↗","Plein écran ici","Recharger la carte",
@@ -4964,10 +4950,6 @@ de:[
 "Design","Hell","Dunkel","Gesamtstunden","Gesamte Pilotenstunden · IVAO + VATSIM",
 "Gib zum Start deine IVAO-VID und deine VATSIM-CID in den Einstellungen unten auf der Seite ein.",
 "Gesamte ATC-Stunden","Pilot + ATC","Das sind","Zusammenfassung kopieren","Live-Karten der beiden Netzwerke","Live-Karten","Live-Karte",
-"Hier findest du die","IVAO-WebEye-Karte",", eingebettet und navigierbar, ohne die App zu verlassen, und die Live-",
-"Verkehrskarte im VATSIM-Radar-Stil: komplett schwarzer Hintergrund,","zarte graue Ländergrenzen und nur Ländernamen",
-"(keine Städtenamen), blaue Flugzeuge in der Luft und","aktive ATC-Sektoren eingezeichnet",
-"mit ihren Grenzen und Beschriftungen. VATSIM Radar erlaubt es nicht, seine Karte in andere Seiten einzubetten (nur für autorisierte Seiten); für die vollständigen Funktionen findest du die Schaltfläche, um sie im Vollbild zu öffnen. Tippe auf einen Tab, um das Netzwerk zu wechseln.",
 "Karte wählen","VATSIM · Live-Karte","Offizielle",
 "unten eingebettet: Verkehr, Lotsen und Sektoren in Echtzeit. Bleibt sie leer, drücke „Karte neu laden“ oder öffne sie im Vollbild.",
 "IVAO WebEye Live-Karte","Bei IVAO WebEye anmelden (Vollbild) ↗","Vollbild hier","Karte neu laden",
@@ -5118,10 +5100,6 @@ es:[
 "Tema","Claro","Oscuro","Total de horas","Total de horas de piloto · IVAO + VATSIM",
 "Para empezar, introduce tu VID de IVAO y tu CID de VATSIM en los Ajustes al final de la página.",
 "Total de horas ATC","Piloto + ATC","Equivale a","Copiar el resumen","Mapas en vivo de las dos redes","Mapas en vivo","Mapa en vivo",
-"Aquí encontrarás el mapa","WebEye de IVAO",", integrado y navegable sin salir de la aplicación, y el mapa en vivo del tráfico",
-"al estilo de VATSIM Radar: fondo completamente negro,","fronteras de países en gris tenue y solo nombres de países",
-"(sin nombres de ciudades), aviones en vuelo en azul y","sectores ATC activos dibujados",
-"con sus límites y etiquetas. VATSIM Radar no permite integrar su mapa en otras páginas (solo lo concede a sitios autorizados); para sus funciones completas encontrarás el botón para abrirlo a pantalla completa. Toca una pestaña para cambiar de red.",
 "Elegir el mapa","VATSIM · Mapa en vivo","Mapa oficial",
 "integrado abajo: tráfico, controladores y sectores en tiempo real. Si se queda en blanco, pulsa «Recargar el mapa» o ábrelo a pantalla completa.",
 "Mapa en vivo IVAO WebEye","Iniciar sesión en IVAO WebEye (pantalla completa) ↗","Pantalla completa aquí","Recargar el mapa",
@@ -5272,10 +5250,6 @@ pt:[
 "Tema","Claro","Escuro","Total de horas","Total de horas de piloto · IVAO + VATSIM",
 "Para começar, insira o seu VID IVAO e o seu CID VATSIM nas Definições no fundo da página.",
 "Total de horas ATC","Piloto + ATC","Equivale a","Copiar o resumo","Mapas em direto das duas redes","Mapas em direto","Mapa em direto",
-"Aqui encontra o mapa","WebEye da IVAO",", incorporado e navegável sem sair da aplicação, e o mapa em direto do tráfego",
-"no estilo do VATSIM Radar: fundo totalmente preto,","fronteiras dos países em cinzento ténue e apenas nomes de países",
-"(sem nomes de cidades), aviões em voo a azul e","setores ATC ativos desenhados",
-"com os seus limites e etiquetas. O VATSIM Radar não permite incorporar o seu mapa noutras páginas (só o concede a sites autorizados); para as funções completas encontra o botão para o abrir em ecrã inteiro. Toque num separador para mudar de rede.",
 "Escolher o mapa","VATSIM · Mapa em direto","Mapa oficial",
 "incorporado abaixo: tráfego, controladores e setores em tempo real. Se ficar em branco, prima «Recarregar o mapa» ou abra-o em ecrã inteiro.",
 "Mapa em direto IVAO WebEye","Iniciar sessão no IVAO WebEye (ecrã inteiro) ↗","Ecrã inteiro aqui","Recarregar o mapa",
@@ -5426,10 +5400,6 @@ nl:[
 "Thema","Licht","Donker","Totaal uren","Totale pilotenuren · IVAO + VATSIM",
 "Voer om te beginnen je IVAO-VID en je VATSIM-CID in bij de Instellingen onderaan de pagina.",
 "Totale ATC-uren","Piloot + ATC","Dat is","Samenvatting kopiëren","Live kaarten van de twee netwerken","Live kaarten","Live kaart",
-"Hier vind je de","IVAO WebEye-kaart",", ingebed en navigeerbaar zonder de app te verlaten, en de live",
-"verkeerskaart in VATSIM Radar-stijl: helemaal zwarte basis,","vage grijze landsgrenzen en alleen landennamen",
-"(geen plaatsnamen), blauwe vliegtuigen in de lucht en","actieve ATC-sectoren getekend",
-"met hun grenzen en labels. VATSIM Radar staat niet toe dat zijn kaart in andere pagina’s wordt ingebed (alleen aan geautoriseerde sites); voor de volledige functies vind je de knop om hem volledig scherm te openen. Tik op een tabblad om van netwerk te wisselen.",
 "Kaart kiezen","VATSIM · Live kaart","Officiële",
 "hieronder ingebed: verkeer, verkeersleiders en sectoren in realtime. Blijft hij leeg, druk dan op “Kaart opnieuw laden” of open hem volledig scherm.",
 "IVAO WebEye live kaart","Inloggen bij IVAO WebEye (volledig scherm) ↗","Volledig scherm hier","Kaart opnieuw laden",
