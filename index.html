@@ -22,6 +22,23 @@
   if(meta) meta.setAttribute("content", theme);
 })();
 </script>
+<script>
+/* Lingua dell'interfaccia (Italiano/English): scelta salvata su questo
+   dispositivo; al primo avvio segue la lingua del sistema se è italiano o
+   inglese, altrimenti italiano. Impostata subito, prima del disegno. */
+(function(){
+  var lang = null;
+  try { lang = window.localStorage.getItem("ore-ivao-vatsim-condivisa:lang"); } catch(e){}
+  if(lang !== "it" && lang !== "en"){
+    var sys = String((navigator && navigator.language) || "").toLowerCase();
+    lang = sys.indexOf("en") === 0 ? "en" : "it";
+  }
+  window.FF_LANG = lang;
+  window.FF_LOCALE = lang === 'en' ? 'en-GB' : 'it-IT';
+  document.documentElement.lang = lang;
+  document.documentElement.setAttribute("data-lang", lang);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -72,6 +89,16 @@
   .theme-switch button{border:0;background:transparent;color:var(--muted);border-radius:99px;padding:8px 16px;font-size:.95rem;display:inline-flex;align-items:center;gap:7px;min-height:2.5rem}
   .theme-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
   .theme-switch svg{width:17px;height:17px;flex:none}
+  .top-controls{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-left:auto}
+  .lang-picker{display:flex;align-items:center;gap:10px}
+  .lang-caption{font-weight:700;color:var(--muted);font-size:.92rem}
+  .lang-switch{display:inline-flex;gap:4px;padding:4px;border:1.5px solid var(--line);border-radius:99px;background:var(--surface);box-shadow:var(--shadow);transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+  .lang-switch button{border:0;background:transparent;color:var(--muted);border-radius:99px;padding:8px 16px;font-size:.95rem;display:inline-flex;align-items:center;gap:7px;min-height:2.5rem}
+  .lang-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  @media (max-width:560px){
+    .top-controls{margin-left:0}
+    .lang-switch button,.theme-switch button{padding:8px 12px}
+  }
   h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.04;margin:10px 0 8px;font-weight:800;letter-spacing:-.02em}
   h1 .a{color:var(--ivao)} h1 .b{color:var(--vatsim)}
   .lede{color:var(--muted);max-width:62ch;margin:0;font-size:1.05rem}
@@ -383,11 +410,20 @@
   <header class="intro">
     <div class="topbar">
       <div class="route"><span>IVAO</span><span class="dots" aria-hidden="true"></span><span>✈</span><span class="dots" aria-hidden="true"></span><span>VATSIM</span></div>
-      <div class="theme-picker">
-        <span class="theme-caption" id="themeCaption">Tema</span>
-        <div class="theme-switch" role="group" aria-labelledby="themeCaption">
-          <button type="button" data-theme-choice="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Chiaro</button>
-          <button type="button" data-theme-choice="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Scuro</button>
+      <div class="top-controls">
+        <div class="lang-picker">
+          <span class="lang-caption" id="langCaption">Lingua</span>
+          <div class="lang-switch" role="group" aria-labelledby="langCaption">
+            <button type="button" data-lang-choice="it" aria-pressed="true" lang="it">Italiano</button>
+            <button type="button" data-lang-choice="en" aria-pressed="false" lang="en">English</button>
+          </div>
+        </div>
+        <div class="theme-picker">
+          <span class="theme-caption" id="themeCaption">Tema</span>
+          <div class="theme-switch" role="group" aria-labelledby="themeCaption">
+            <button type="button" data-theme-choice="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Chiaro</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Scuro</button>
+          </div>
         </div>
       </div>
     </div>
@@ -723,11 +759,11 @@
     if(hours==null || !isFinite(hours)) return "—";
     var totalMin = Math.round(hours*60);
     var h = Math.floor(totalMin/60), m = totalMin%60;
-    return h.toLocaleString("it-IT") + " h " + (m<10?"0":"") + m + " m";
+    return h.toLocaleString((window.FF_LOCALE || "it-IT")) + " h " + (m<10?"0":"") + m + " m";
   }
   function fmtDec(hours){
     if(hours==null || !isFinite(hours)) return "—";
-    return hours.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}) + " h";
+    return hours.toLocaleString((window.FF_LOCALE || "it-IT"),{minimumFractionDigits:2,maximumFractionDigits:2}) + " h";
   }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 
@@ -955,7 +991,7 @@
       var denom = pilotTotal > 0 ? pilotTotal : 1;
       $("segIvao").style.width = ((ip||0)/denom*100) + "%";
       $("segVatsim").style.width = ((vp||0)/denom*100) + "%";
-      $("totalDays").textContent = (pilotTotal/24).toLocaleString("it-IT",{maximumFractionDigits:1}) + " giorni in aria";
+      $("totalDays").textContent = (pilotTotal/24).toLocaleString((window.FF_LOCALE || "it-IT"),{maximumFractionDigits:1}) + " giorni in aria";
       $("copyBtn").hidden = false;
     } else {
       $("totalBig").innerHTML = "— <small>h</small>";
@@ -1141,7 +1177,7 @@
         if(member.region_id) rows.push(["Regione", member.region_id]);
         if(member.reg_date){
           var d = new Date(member.reg_date);
-          if(!isNaN(d)) rows.push(["Iscritto dal", d.toLocaleDateString("it-IT")]);
+          if(!isNaN(d)) rows.push(["Iscritto dal", d.toLocaleDateString((window.FF_LOCALE || "it-IT"))]);
         }
       }
       var byRating = ["s1","s2","s3","c1","c2","c3","i1","i2","i3","sup","adm"]
@@ -1223,8 +1259,8 @@
     if(c.label) return c.label;
     var d = new Date(c.at);
     return "ultimo valore salvato su questo dispositivo" +
-      (isNaN(d) ? "" : " il " + d.toLocaleDateString("it-IT") + " alle " +
-        d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}));
+      (isNaN(d) ? "" : " il " + d.toLocaleDateString((window.FF_LOCALE || "it-IT")) + " alle " +
+        d.toLocaleTimeString((window.FF_LOCALE || "it-IT"),{hour:"2-digit",minute:"2-digit"}));
   }
   function showIvaoActions(retry, keyBtn){
     $("ivaoActions").hidden = !(retry || keyBtn);
@@ -1407,13 +1443,14 @@
   });
 
   $("copyBtn").addEventListener("click", function(){
-    var lines = ["Le mie ore di volo virtuale"];
-    if(state.ivao.pilot!=null) lines.push("IVAO (VID "+state.ivao.vid+"): "+fmtHM(state.ivao.pilot)+" da pilota"+(state.ivao.atc!=null?", "+fmtHM(state.ivao.atc)+" da ATC":""));
-    if(state.vatsim.pilot!=null) lines.push("VATSIM (CID "+state.vatsim.cid+"): "+fmtHM(state.vatsim.pilot)+" da pilota"+(state.vatsim.atc!=null?", "+fmtHM(state.vatsim.atc)+" da ATC":""));
+    var en = window.FF_LANG === "en";
+    var lines = [en ? "My virtual flight hours" : "Le mie ore di volo virtuale"];
+    if(state.ivao.pilot!=null) lines.push("IVAO (VID "+state.ivao.vid+"): "+fmtHM(state.ivao.pilot)+(en?" as pilot":" da pilota")+(state.ivao.atc!=null?", "+fmtHM(state.ivao.atc)+(en?" as ATC":" da ATC"):""));
+    if(state.vatsim.pilot!=null) lines.push("VATSIM (CID "+state.vatsim.cid+"): "+fmtHM(state.vatsim.pilot)+(en?" as pilot":" da pilota")+(state.vatsim.atc!=null?", "+fmtHM(state.vatsim.atc)+(en?" as ATC":" da ATC"):""));
     var parts = [];
     if(state.ivao.pilot!=null) parts.push(state.ivao.pilot);
     if(state.vatsim.pilot!=null) parts.push(state.vatsim.pilot);
-    if(parts.length) lines.push("Totale pilota: "+fmtHM(parts.reduce(function(a,b){return a+b;},0)));
+    if(parts.length) lines.push((en ? "Pilot total: " : "Totale pilota: ")+fmtHM(parts.reduce(function(a,b){return a+b;},0)));
     var text = lines.join("\n");
     function done(){ setStatus("Riepilogo copiato: incollalo dove vuoi."); }
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -1720,7 +1757,7 @@
     return (isFinite(f) && f > 0) ? f.toFixed(3) : "";
   }
   function fmtPoints(n){
-    return n.toLocaleString("it-IT",{maximumFractionDigits:1});
+    return n.toLocaleString((window.FF_LOCALE || "it-IT"),{maximumFractionDigits:1});
   }
   /* ---------- ATIS attivo agli aeroporti della tratta ---------- */
 
@@ -2050,7 +2087,7 @@
       btn.disabled = false; btn.textContent = "Controlla i controlli";
       var iv = res[0].ok ? analyzeRoute("ivao", res[0].value, dep, arr) : null;
       var va = res[1].ok ? analyzeRoute("vatsim", res[1].value, dep, arr) : null;
-      var now = new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      var now = new Date().toLocaleTimeString((window.FF_LOCALE || "it-IT"),{hour:"2-digit",minute:"2-digit",second:"2-digit"});
       if(!iv && !va){
         setRouteStatus("Controllo tentato alle " + now + " per " + airportLabel(dep) + " → " + airportLabel(arr) +
           ", ma nessuna delle due reti ha risposto.", true);
@@ -2356,8 +2393,8 @@
       " → " + esc(c.arr) + '</span><span class="netbadge ' + c.net + '">' + netName + "</span></span>" +
       '<span class="prop-names">' + esc(planAirportLabel(c.dep)) + " → " + esc(planAirportLabel(c.arr)) + "</span>" +
       '<span class="prop-meta"><span>⏱ circa <strong>' + fmtDur(c.est) + "</strong></span>" +
-      "<span>" + Math.round(c.nm).toLocaleString("it-IT") + " nm · " +
-      Math.round(c.nm * 1.852).toLocaleString("it-IT") + " km</span>" +
+      "<span>" + Math.round(c.nm).toLocaleString((window.FF_LOCALE || "it-IT")) + " nm · " +
+      Math.round(c.nm * 1.852).toLocaleString((window.FF_LOCALE || "it-IT")) + " km</span>" +
       "<span>" + fmtPoints(c.cov) + " punti · " + c.phasesOk + "/" + c.phasesTotal + " fasi coperte</span>" +
       flag + "</span>" +
       '<span class="prop-atc">' + planAtcLine("Partenza", c.depStage) + "<br>" +
@@ -2448,7 +2485,18 @@
       "/" + suggested.getUTCFullYear() + " " + pad2(suggested.getUTCHours()) + ":" +
       pad2(suggested.getUTCMinutes()) + " UTC";
     var durClock = pad2(Math.floor(estMin / 60)) + ":" + pad2(estMin % 60);
-    var text = [
+    var en = window.FF_LANG === "en";
+    var text = en ? [
+      "Flight type: Free flight (Newsky)",
+      "Departure (ICAO): " + dep,
+      "Arrival (ICAO): " + arr,
+      "Airports: " + planAirportLabel(dep) + " → " + planAirportLabel(arr),
+      "Estimated duration: " + fmtDur(estMin) + " (" + durClock + ")",
+      "Suggested departure time: " + whenUtc + " (in about 30 minutes)",
+      "Recommended network for ATC: " + netName,
+      "",
+      "In Newsky choose Free flight, your airline and the aircraft, then enter the details above."
+    ].join("\n") : [
       "Tipo volo: Volo libero (Newsky)",
       "Partenza (ICAO): " + dep,
       "Arrivo (ICAO): " + arr,
@@ -2459,7 +2507,6 @@
       "",
       "In Newsky scegli Volo libero, la tua compagnia e l’aereo, poi inserisci i dati qui sopra."
     ].join("\n");
-    var oldText = btn.textContent;
     btn.disabled = true;
     btn.textContent = "Preparo Newsky…";
     /* Prima la copia negli appunti, in ogni caso; poi il tentativo
@@ -2493,7 +2540,7 @@
         document.body.removeChild(link);
         setTimeout(function(){
           btn.disabled = false;
-          btn.textContent = oldText;
+          btn.textContent = "Prepara per Newsky ↗";
           if(document.hidden || !document.hasFocus()){
             setPrepStatus(parts, copyMsg +
               "L’app ACARS si apre sulla home, senza i dati già inseriti: scegli Volo libero, compagnia e aereo, poi incolla a mano i dati copiati.", kind);
@@ -2584,7 +2631,7 @@
         if(res[i + 1].ok) ndList.push(planNetData(net, res[i + 1].value));
         else failed.push(net === "ivao" ? "IVAO" : "VATSIM");
       });
-      var now = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+      var now = new Date().toLocaleTimeString((window.FF_LOCALE || "it-IT"), {hour:"2-digit", minute:"2-digit", second:"2-digit"});
       if(!ndList.length){
         setPlanStatus("Nessuna delle due reti ha risposto alle " + now + ": non posso proporre tratte senza l’ATC live.", true);
         $("planResult").innerHTML = '<div class="plan-empty"><strong>Feed live non raggiungibili.</strong> ' +
@@ -3176,7 +3223,7 @@
   var detailAirports = null, detailRefreshing = false, detailRefreshError = "";
   function shared(){ return window.OreVatsimShared || {}; }
   function fmtClock(d){
-    return d ? d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "";
+    return d ? d.toLocaleTimeString((window.FF_LOCALE || "it-IT"),{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "";
   }
   function fmtOnlineDur(logon){
     var t = Date.parse(logon || "");
@@ -3340,8 +3387,8 @@
       if(flown + togo > 20){
         var pct = Math.max(0, Math.min(100, flown / (flown + togo) * 100));
         sub += '<div class="vd-progress"><div style="width:' + pct.toFixed(1) + '%"></div></div>' +
-          '<div class="vd-dist"><span>' + Math.round(flown).toLocaleString("it-IT") +
-          ' nm percorsi</span><span>' + Math.round(togo).toLocaleString("it-IT") +
+          '<div class="vd-dist"><span>' + Math.round(flown).toLocaleString((window.FF_LOCALE || "it-IT")) +
+          ' nm percorsi</span><span>' + Math.round(togo).toLocaleString((window.FF_LOCALE || "it-IT")) +
           " nm rimanenti</span></div>";
       } else { flown = null; togo = null; }
     }
@@ -3356,7 +3403,7 @@
     }
     html += '<div class="vd-sec"><h3>Dati live</h3><div class="vd-tiles">' +
       vdTile(typeof p.altitude === "number"
-        ? Math.round(p.altitude).toLocaleString("it-IT") + " ft" : "", "Altitudine") +
+        ? Math.round(p.altitude).toLocaleString((window.FF_LOCALE || "it-IT")) + " ft" : "", "Altitudine") +
       vdTile(typeof p.groundspeed === "number"
         ? Math.round(p.groundspeed) + " kt" : "", "Velocità al suolo") +
       vdTile(typeof p.heading === "number" ? Math.round(p.heading) + "°" : "", "Prua") +
@@ -3719,7 +3766,7 @@
           var sf = sectorByKey[lf.properties.skey];
           if(sf) lf.properties.callsigns = sf.properties.callsigns;
         });
-        var now = new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+        var now = new Date().toLocaleTimeString((window.FF_LOCALE || "it-IT"),{hour:"2-digit",minute:"2-digit",second:"2-digit"});
         status.innerHTML = "Mappa live <strong>VATSIM</strong> aggiornata alle " + now + ": <strong>" +
           summary.inAir + " aerei in volo</strong> (" + summary.onGround + " piloti a terra non mostrati), <strong>" +
           summary.controllers + " controlli ATC</strong>" +
@@ -3743,7 +3790,7 @@
         }).forEach(function(pl){
           var fp = pl.flight_plan || {};
           var alt = typeof pl.altitude === "number"
-            ? (pl.altitude >= 10000 ? "FL" + Math.round(pl.altitude/100) : Math.round(pl.altitude).toLocaleString("it-IT") + " ft")
+            ? (pl.altitude >= 10000 ? "FL" + Math.round(pl.altitude/100) : Math.round(pl.altitude).toLocaleString((window.FF_LOCALE || "it-IT")) + " ft")
             : "";
           var label = pl.callsign +
             (fp.departure && fp.arrival ? " · " + fp.departure + " → " + fp.arrival : "") +
@@ -4082,7 +4129,7 @@ setTimeout(function(){
     var pill = document.getElementById("ivaoPill");
     var cap = document.getElementById("ivaoCap");
     var note = document.getElementById("ivaoNote");
-    if(pill && /CARICAMENTO|IN ATTESA/.test(pill.textContent) && note && !note.textContent.trim()){
+    if(pill && /CARICAMENTO|IN ATTESA|LOADING/.test(pill.textContent) && note && !note.textContent.trim()){
       pill.textContent = "ERRORE DI CARICAMENTO"; pill.className = "pill err";
       if(cap) cap.textContent = "Ore IVAO non caricate: il caricamento si è interrotto senza risposta da IVAO.";
       note.textContent = "⚠ Riprova con il pulsante “Riprova a caricare le ore IVAO” qui sotto, oppure apri le Impostazioni e premi “Cerca le ore”.";
@@ -4095,7 +4142,7 @@ setTimeout(function(){
     var btn = document.getElementById("searchBtn");
     if(btn && btn.disabled){ btn.disabled = false; btn.textContent = "Cerca le ore"; }
     var rbtn = document.getElementById("routeBtn");
-    if(rbtn && rbtn.disabled && rr && rr.innerHTML.indexOf("Controllo in corso") < 0){
+    if(rbtn && rbtn.disabled && rr && rr.innerHTML.indexOf("Controllo in corso") < 0 && rr.innerHTML.indexOf("Check in progress") < 0){
       rbtn.disabled = false; rbtn.textContent = "Controlla i controlli";
     }
   } catch(e){}
@@ -4140,6 +4187,742 @@ setTimeout(function(){
     if(mq.addEventListener) mq.addEventListener("change", onSystemChange);
     else if(mq.addListener) mq.addListener(onSystemChange);
   }
+})();
+</script>
+
+<script>
+/* Lingua dell'interfaccia: Italiano / English.
+   I testi dell'app nascono in italiano; in inglese vengono tradotti sul
+   posto (testi statici, messaggi di stato, proposte, pannelli dettaglio,
+   impostazioni) senza ricaricare la pagina e senza perdere i dati
+   inseriti: i campi VID/CID/chiave, tratta e durata non vengono toccati.
+   I dati live (nomi aeroporti, testo ATIS, callsign, frequenze, note del
+   controllo, rotta e remarks) restano come sono. La scelta si salva su
+   questo dispositivo; al primo avvio vale la lingua del sistema se è
+   italiano o inglese, altrimenti italiano (script in testa alla pagina). */
+(function(){
+  "use strict";
+  var LANG_STORE = "ore-ivao-vatsim-condivisa:lang";
+  var EXACT = {
+  "Tema": "Theme",
+  "Chiaro": "Light",
+  "Scuro": "Dark",
+  "Un logbook, due reti. Inserisci il tuo VID IVAO e il tuo CID VATSIM nelle": "One logbook, two networks. Enter your IVAO VID and your VATSIM CID in the",
+  "Impostazioni in fondo alla pagina": "Settings at the bottom of the page",
+  ": restano salvati su questo dispositivo e le ore si caricano da sole a ogni apertura. In alto il totale, subito sotto le": ": they stay saved on this device and your hours load by themselves every time you open the app. At the top the total, right below it the",
+  "mappe live": "live maps",
+  "WebEye IVAO e VATSIM, poi": "IVAO WebEye and VATSIM, then",
+  "quanto tempo hai per volare": "how much time you have to fly",
+  "con le tratte proposte in base all’ATC online, la": "with routes suggested from the ATC online right now, the",
+  "tratta che vuoi volare": "route you want to fly",
+  "con i controlli connessi e gli ATIS, e dopo le schede IVAO e VATSIM.": "with the connected controllers and the ATIS, and after that the IVAO and VATSIM cards.",
+  "Totale ore": "Total hours",
+  "Totale ore da pilota · IVAO + VATSIM": "Total pilot hours · IVAO + VATSIM",
+  "Per iniziare, inserisci il tuo VID IVAO e il tuo CID VATSIM nelle Impostazioni in fondo alla pagina.": "To get started, enter your IVAO VID and your VATSIM CID in the Settings at the bottom of the page.",
+  "Ore ATC totali": "Total ATC hours",
+  "Pilota + ATC": "Pilot + ATC",
+  "Equivale a": "That's",
+  "Copia il riepilogo": "Copy the summary",
+  "Mappe live delle due reti": "Live maps of the two networks",
+  "Mappe live": "Live maps",
+  "Mappa live": "Live map",
+  "Qui dentro trovi la mappa": "In here you'll find the",
+  "WebEye di IVAO": "IVAO WebEye map",
+  ", incorporata e navigabile senza uscire dall’app, e la mappa live del traffico": ", embedded and browsable without leaving the app, and the live",
+  "in stile VATSIM Radar: base tutta nera,": "traffic map in VATSIM Radar style: all-black base,",
+  "confini degli stati grigetti tenui e solo i nomi delle nazioni": "faint grey country borders and country names only",
+  "(niente nomi di città), aerei in volo blu e": "(no city names), blue aircraft in flight and",
+  "settori ATC attivi disegnati": "active ATC sectors drawn",
+  "con i loro confini ed etichette. VATSIM Radar non permette di incorporare la sua mappa in altre pagine (la concede solo a siti autorizzati), quindi per le sue funzioni complete trovi il pulsante per aprirlo a tutto schermo. Tocca una scheda per cambiare rete.": "with their boundaries and labels. VATSIM Radar does not allow its map to be embedded in other pages (it only grants that to authorised sites), so for its full features you'll find the button to open it full screen. Tap a tab to switch network.",
+  "Scegli la mappa": "Choose the map",
+  "VATSIM · Mappa live": "VATSIM · Live map",
+  "Mappa ufficiale": "Official",
+  "incorporata qui sotto: traffico, controlli e settori in tempo reale. Se resta vuota, premi “Ricarica la mappa” oppure aprila a tutto schermo.": "map embedded below: traffic, controllers and sectors in real time. If it stays blank, press “Reload the map” or open it full screen.",
+  "Mappa live IVAO WebEye": "IVAO WebEye live map",
+  "Accedi a IVAO WebEye (a tutto schermo) ↗": "Log in to IVAO WebEye (full screen) ↗",
+  "Schermo intero qui": "Full screen here",
+  "Ricarica la mappa": "Reload the map",
+  "Login IVAO e ATIS:": "IVAO login and ATIS:",
+  "il login dentro la mappa incorporata qui sopra resta bloccato, e la sessione fatta a tutto schermo": "the login inside the embedded map above stays blocked, and the session you start full screen",
+  "non si trasferisce": "does not carry over",
+  "nella mappa incorporata: è il browser che blocca i cookie di terze parti dentro le pagine incorporate, e da qui non si può aggirare. Per ATIS e funzioni da loggato su IVAO usa": "into the embedded map: the browser blocks third-party cookies inside embedded pages, and there's no way around it from here. For ATIS and logged-in IVAO features, use",
+  "“Accedi a IVAO WebEye (a tutto schermo)”": "“Log in to IVAO WebEye (full screen)”",
+  ": si apre in una scheda sua, fai il login lì e l’ATIS si vede. La password la scrivi solo sul sito IVAO, mai in questa pagina. Qui sotto, intanto, puoi leggere l’ATIS IVAO di un aeroporto senza login.": ": it opens in its own tab, you log in there and the ATIS shows. You only ever type your password on the IVAO website, never on this page. Below, meanwhile, you can read an airport's IVAO ATIS without logging in.",
+  "ATIS IVAO senza login:": "IVAO ATIS without logging in:",
+  "scrivi il codice ICAO e leggo i controlli online e il loro ATIS dal feed pubblico IVAO, direttamente da api.ivao.aero — senza login e senza usare la tua API Key salvata.": "type the ICAO code and I'll read the controllers online and their ATIS from IVAO's public feed, straight from api.ivao.aero — no login, and without using your saved API Key.",
+  "Aeroporto (ICAO)": "Airport (ICAO)",
+  "Mostra ATIS IVAO": "Show IVAO ATIS",
+  "integrata nell’app, con gli stessi dati pubblici che alimentano VATSIM Radar.": "map built into the app, with the same public data that feeds VATSIM Radar.",
+  "Aggiorna la mappa": "Refresh the map",
+  "Mappa degli aerei in volo e dei controlli ATC online su VATSIM": "Map of aircraft in flight and ATC controllers online on VATSIM",
+  "Carico aerei in volo e controlli ATC online su VATSIM e li disegno sulla mappa…": "Loading aircraft in flight and ATC controllers online on VATSIM and drawing them on the map…",
+  "Riprova a leggere i dati VATSIM": "Try reading the VATSIM data again",
+  "Scheda del controllo o del volo selezionato sulla mappa VATSIM": "Card for the controller or flight selected on the VATSIM map",
+  "Esci da schermo intero ✕": "Exit full screen ✕",
+  "Legenda mappa VATSIM": "VATSIM map legend",
+  "Aerei in volo, orientati con la prua": "Aircraft in flight, pointing along their heading",
+  "Settore CTR/FIR intero": "Whole CTR/FIR sector",
+  "Sottosettore, Avvicinamento e Partenze": "Sub-sector, Approach and Departures",
+  "Oceanico (FSS)": "Oceanic (FSS)",
+  "Torre, Ground, Delivery (senza settore disegnato)": "Tower, Ground, Delivery (no sector drawn)",
+  "Confini degli stati grigetti sul fondo nero, solo nomi delle nazioni": "Greyish country borders on the black background, country names only",
+  "I piloti a terra non sono mostrati.": "Pilots on the ground are not shown.",
+  "Tocca un aereo, un settore ATC o la sua etichetta": "Tap an aircraft, an ATC sector or its label",
+  "per aprire la sua scheda, come su IVAO WebEye: per i controlli frequenza, tempo online e ATIS dell’aeroporto; per gli aerei tratta, quota, velocità, prua e squawk. Passando sopra con il mouse vedi l’anteprima; tocca la mappa vuota o la ✕ per chiudere la scheda.": "to open its card, just like on IVAO WebEye: for controllers, frequency, time online and the airport ATIS; for aircraft, route, altitude, speed, heading and squawk. Hover with the mouse to see a preview; tap the empty map or the ✕ to close the card.",
+  "Apri VATSIM Radar ↗": "Open VATSIM Radar ↗",
+  "I confini dei settori vengono dai dataset pubblici": "Sector boundaries come from the public datasets",
+  "(FIR e sottosettori CTR) e": "(FIRs and CTR sub-sectors) and",
+  "(Avvicinamento e Partenze), entrambi CC BY-SA 4.0 — gli stessi che alimentano VATSIM Radar. I confini degli stati in grigio tenue e i nomi delle nazioni vengono da": "(Approach and Departures), both CC BY-SA 4.0 — the same ones that feed VATSIM Radar. The faint grey country borders and country names come from",
+  "(pubblico dominio). Se per una posizione non esiste un confine affidabile, vedi solo il suo marcatore con l’etichetta. Prenotazioni e overlay meteo restano in VATSIM Radar, che non consente l’incorporamento in pagine di terzi: il pulsante qui sopra lo apre a tutto schermo.": "(public domain). If there's no reliable boundary for a position, you only see its marker with its label. Bookings and weather overlays stay in VATSIM Radar, which doesn't allow embedding in third-party pages: the button above opens it full screen.",
+  "Su WebEye, accedendo con il tuo account IVAO sblocchi tutte le funzioni della mappa, ATIS compresi: il login fallo nella scheda sua con il pulsante “Accedi a IVAO WebEye (a tutto schermo)” qui sopra, perché dentro la pagina incorporata resta bloccato e la sessione non si trasferisce nella mappa incorporata.": "On WebEye, logging in with your IVAO account unlocks every map feature, ATIS included: do the login in its own tab with the “Log in to IVAO WebEye (full screen)” button above, because inside the embedded page it stays blocked and the session doesn't carry over into the embedded map.",
+  "Tratte consigliate in base al tempo disponibile": "Suggested routes based on the time you have",
+  "Quanto tempo hai per volare?": "How much time do you have to fly?",
+  "Dimmi quanto tempo hai e ti propongo le tratte che puoi fare": "Tell me how much time you have and I'll suggest the routes you can fly",
+  "adesso": "right now",
+  "in quel tempo dove c’è": "in that time where there's",
+  ": leggo i controlli connessi in questo momento su IVAO e VATSIM, stimo la durata dalla distanza tra gli aeroporti e ordino le proposte per copertura e divertimento, consigliandoti la rete migliore per ciascuna. Tocca una proposta e qui sotto trovi subito il controllo completo della tratta, con l’ATIS. Su ogni proposta trovi anche": ": I read the controllers connected right now on IVAO and VATSIM, estimate the duration from the distance between the airports and rank the suggestions by coverage and fun, recommending the best network for each. Tap a suggestion and below you'll immediately find the full route check, with the ATIS. On every suggestion you'll also find",
+  "“Prepara per Newsky”": "“Prepare for Newsky”",
+  ", che copia i dati per il volo libero e prova ad aprire l’app ACARS di Newsky sul computer (se non si apre, i dati copiati restano pronti da incollare aprendo l’ACARS a mano), e": ", which copies the free-flight details and tries to open the Newsky ACARS app on your computer (if it doesn't open, the copied details stay ready to paste by opening ACARS yourself), and",
+  "“Imposta su SimBrief”": "“Set up in SimBrief”",
+  ", che apre il dispatch SimBrief già compilato con tratta, orario UTC e durata stimata.": ", which opens the SimBrief dispatch already filled in with route, UTC time and estimated duration.",
+  "Durata del volo": "Flight duration",
+  "Da blocco a blocco, rullaggio incluso: è il tempo totale che vuoi passare in cabina.": "Block to block, taxiing included: it's the total time you want to spend in the cockpit.",
+  "Durata desiderata": "Desired duration",
+  "oppure": "or",
+  "minuti": "minutes",
+  "Durata personalizzata in minuti": "Custom duration in minutes",
+  "Rete": "Network",
+  "Rete preferita": "Preferred network",
+  "La migliore": "The best one",
+  "Area di partenza": "Departure area",
+  "Italia": "Italy",
+  "Europa": "Europe",
+  "Tutto il mondo": "Whole world",
+  "Oppure parti da un aeroporto preciso": "Or depart from a specific airport",
+  "Codice ICAO, facoltativo: se lo scrivi, l’area qui sopra non conta.": "ICAO code, optional: if you type it, the area above doesn't count.",
+  "Proponimi le tratte": "Suggest routes for me",
+  "Aggiorna con l’ATC di adesso": "Refresh with the ATC online now",
+  "Come stimo la durata: distanza in linea d’aria tra i due aeroporti, velocità media da jet di linea e un margine fisso per rullaggio, salita e discesa. È una": "How I estimate the duration: great-circle distance between the two airports, average airliner jet speed and a fixed allowance for taxiing, climb and descent. It's an",
+  "stima": "estimate",
+  ": vento, rotte reali, attese e tipo di aereo la spostano, quindi trattala come “circa”. L’ATC invece è quello vero di questo momento, dagli stessi feed live della sezione tratta: i controlli si connettono e si scollegano in continuazione, quindi premi “Aggiorna con l’ATC di adesso” poco prima di partire. Coordinate e nomi degli aeroporti dal dataset pubblico": ": wind, real routes, holds and aircraft type all shift it, so treat it as “about”. The ATC, on the other hand, is the real thing right now, from the same live feeds as the route section: controllers connect and disconnect all the time, so press “Refresh with the ATC online now” shortly before departure. Airport coordinates and names from the public dataset",
+  "Newsky non permette di creare la prenotazione da un’app esterna": "Newsky doesn't let you create the booking from an external app",
+  ": “Prepara per Newsky” copia partenza, arrivo, durata stimata e orario di partenza suggerito in UTC, poi prova ad aprire l’app ACARS; la prenotazione del volo libero la confermi tu in Newsky, scegliendo compagnia e aereo.": ": “Prepare for Newsky” copies departure, arrival, estimated duration and a suggested departure time in UTC, then tries to open the ACARS app; you confirm the free-flight booking yourself in Newsky, choosing airline and aircraft.",
+  "Controlli sulla tratta": "Controllers along the route",
+  "Che tratta vuoi volare?": "Which route do you want to fly?",
+  "Scrivi partenza e arrivo con i codici ICAO: confronto in tempo reale i controlli connessi su IVAO e su VATSIM — aeroporto di partenza, controllo d’area e aeroporto di arrivo — e ti consiglio la rete con la copertura migliore. Sotto ogni aeroporto trovi anche l’": "Type departure and arrival with their ICAO codes: I compare in real time the controllers connected on IVAO and VATSIM — departure airport, area control and arrival airport — and recommend the network with the best coverage. Under each airport you'll also find the active ",
+  "ATIS attivo": "ATIS",
+  ", con le piste in uso per decollo e atterraggio e il testo completo da leggere. La tratta qui sotto è un esempio già impostato: cambiala con la tua.": ", with the runways in use for takeoff and landing and the full text to read. The route below is a ready-made example: change it to yours.",
+  "Partenza": "Departure",
+  "Codice ICAO, es. LIRF": "ICAO code, e.g. LIRF",
+  "Inverti partenza e arrivo": "Swap departure and arrival",
+  "Arrivo": "Arrival",
+  "Codice ICAO, es. EHAM": "ICAO code, e.g. EHAM",
+  "Tratte di esempio": "Example routes",
+  "Controlla i controlli": "Check the controllers",
+  "Aggiorna adesso": "Refresh now",
+  "Come leggo la copertura: per ogni aeroporto cerco Delivery, Ground, Torre e Avvicinamento con quel codice ICAO; per la rotta cerco i controlli d’area (CTR) della zona di partenza e di arrivo. Torre e Avvicinamento valgono più punti di Ground e Delivery. L’ATIS è quello pubblicato in questo momento sulla rete: su VATSIM è la stazione ATIS dell’aeroporto (a volte separata per arrivi e partenze), su IVAO è il testo impostato dal controllo dell’aeroporto. Le piste in uso le leggo dal testo ATIS, quindi se un controllo le scrive in un formato insolito apri il testo completo per verificarle. I settori intermedi tra le due zone possono cambiare durante il volo: per la mappa completa torna alle": "How I read the coverage: for each airport I look for Delivery, Ground, Tower and Approach with that ICAO code; for the route I look for the area controllers (CTR) of the departure and arrival zones. Tower and Approach are worth more points than Ground and Delivery. The ATIS is the one published right now on the network: on VATSIM it's the airport's ATIS station (sometimes split between arrivals and departures), on IVAO it's the text set by the airport controller. I read the runways in use from the ATIS text, so if a controller writes them in an unusual format, open the full text to check them. The intermediate sectors between the two zones can change during the flight: for the full map go back to the",
+  "Mappe live qui sopra, appena sotto il totale ore": "Live maps above, just below the total hours",
+  ": WebEye IVAO incorporata e mappa VATSIM integrata con i settori disegnati, con il pulsante per aprire VATSIM Radar a tutto schermo. Dove non c’è controllo, si usa UNICOM 122.800.": ": embedded IVAO WebEye and the built-in VATSIM map with the sectors drawn, plus the button to open VATSIM Radar full screen. Where there's no controller, you use UNICOM 122.800.",
+  "Ore IVAO": "IVAO hours",
+  "Ore VATSIM": "VATSIM hours",
+  "DA CONFIGURARE": "NOT SET UP",
+  "h pilota": "pilot h",
+  "Inserisci il tuo VID e la tua API Key IVAO nelle Impostazioni in fondo alla pagina.": "Enter your VID and your IVAO API Key in the Settings at the bottom of the page.",
+  "Riprova a caricare le ore IVAO": "Try loading the IVAO hours again",
+  "Inserisci l’API Key IVAO": "Enter the IVAO API Key",
+  "Ore IVAO a mano.": "IVAO hours by hand.",
+  "Leggile dal tuo profilo IVAO e scrivile qui: il totale in alto si aggiorna subito.": "Read them from your IVAO profile and type them here: the total at the top updates straight away.",
+  "Ore pilota IVAO": "IVAO pilot hours",
+  "Ore ATC IVAO": "IVAO ATC hours",
+  "Inserisci il tuo CID VATSIM nelle Impostazioni in fondo alla pagina.": "Enter your VATSIM CID in the Settings at the bottom of the page.",
+  "Ore VATSIM a mano.": "VATSIM hours by hand.",
+  "Se la lettura automatica non riesce, leggile dal profilo ufficiale e scrivile qui: il totale in alto si aggiorna subito.": "If the automatic reading fails, read them from the official profile and type them here: the total at the top updates straight away.",
+  "Ore pilota VATSIM": "VATSIM pilot hours",
+  "Ore ATC VATSIM": "VATSIM ATC hours",
+  "Come leggere i numeri": "How to read the numbers",
+  "VID e CID sono due numeri diversi": "VID and CID are two different numbers",
+  ": ogni rete ti ha assegnato il suo. Se per caso coincidono, il pulsante “Stesso numero per entrambe” nelle Impostazioni in fondo te lo copia.": ": each network assigned you its own. If they happen to match, the “Same number for both” button in the Settings at the bottom copies it for you.",
+  "IVAO aggiorna le ore una volta al giorno": "IVAO updates hours once a day",
+  "(alle 12:00 UTC,": "(at 12:00 UTC,",
+  "fonte IVAO": "IVAO source",
+  "): il volo di oggi può comparire domani.": "): today's flight may show up tomorrow.",
+  "Il totale grande somma solo le": "The big total only adds up the",
+  "ore da pilota": "pilot hours",
+  "; sotto trovi anche le ore ATC e la somma completa.": "; below you'll also find the ATC hours and the grand total.",
+  "Se sei connesso adesso, nelle schede vedi il callsign e da quanto sei online: quella sessione si aggiunge al totale quando la rete la registra.": "If you're connected right now, the cards show your callsign and how long you've been online: that session is added to the total once the network records it.",
+  "Se non sai dove volare": "If you don't know where to fly",
+  "usa “Quanto tempo hai per volare?”: scegli la durata e ti propongo le tratte fattibili in quel tempo con ATC online adesso, ordinate per copertura; la durata è stimata dalla distanza (jet medio, rullaggio incluso), l’ATC è quello vero del momento. Tocca una proposta per vedere subito controlli e ATIS della tratta; con “Prepara per Newsky” copi i dati del volo libero e provi ad aprire l’app ACARS di Newsky (se non si apre, i dati copiati restano pronti da incollare aprendo l’ACARS a mano), poi in Newsky restano da scegliere compagnia e aereo; con “Imposta su SimBrief” apri invece il dispatch SimBrief già compilato con tratta, orario UTC del clic e durata stimata, e lì scegli aereo e compagnia.": "use “How much time do you have to fly?”: pick the duration and I'll suggest the routes you can fly in that time with ATC online now, ranked by coverage; the duration is estimated from the distance (average jet, taxiing included), the ATC is the real thing right now. Tap a suggestion to immediately see the route's controllers and ATIS; with “Prepare for Newsky” you copy the free-flight details and try to open the Newsky ACARS app (if it doesn't open, the copied details stay ready to paste by opening ACARS yourself), then in Newsky you still choose airline and aircraft; with “Set up in SimBrief” you instead open the SimBrief dispatch already filled in with route, the UTC time of the click and estimated duration, and there you choose aircraft and airline.",
+  "Per scegliere la rete prima di un volo": "To choose the network before a flight",
+  "usa la sezione “Che tratta vuoi volare?”: i controlli cambiano in continuazione, quindi premi “Aggiorna adesso” poco prima di partire. Il consiglio guarda soprattutto Torre e Avvicinamento ai due aeroporti e i CTR delle due zone; il traffico ti dice quanta compagnia trovi. Sotto partenza e arrivo trovi l’ATIS attivo su ciascuna rete, con piste in uso, QNH e testo completo: la lettera ATIS è quella da riportare al primo contatto.": "use the “Which route do you want to fly?” section: controllers change all the time, so press “Refresh now” shortly before departure. The recommendation mainly looks at Tower and Approach at the two airports and the CTRs of the two zones; the traffic tells you how much company you'll find. Under departure and arrival you'll find the active ATIS on each network, with runways in use, QNH and full text: the ATIS letter is the one to report on first contact.",
+  "Per vedere traffico e controlli sulla mappa": "To see traffic and controllers on the map",
+  "usa le": "use the",
+  "appena sotto il totale ore: WebEye IVAO è incorporata e navigabile dentro l’app; per VATSIM trovi la mappa integrata in stile radar, con aerei in volo blu, settori ATC disegnati ed etichette, più il pulsante per aprire VATSIM Radar, che non consente l’incorporamento in altre pagine.": "just below the total hours: IVAO WebEye is embedded and browsable inside the app; for VATSIM you'll find the built-in radar-style map, with blue aircraft in flight, ATC sectors drawn and labels, plus the button to open VATSIM Radar, which doesn't allow embedding in other pages.",
+  "Impostazioni": "Settings",
+  "VID IVAO · CID VATSIM · API Key IVAO — tocca per aprire": "IVAO VID · VATSIM CID · IVAO API Key — tap to open",
+  "Il numero con cui accedi a IVAO, es. 123456": "The number you log in to IVAO with, e.g. 123456",
+  "Il numero con cui accedi a VATSIM, es. 1234567. Le ore VATSIM sono pubbliche: siccome VATSIM blocca la chiamata diretta dal browser, la lettura passa da relay pubblici con il solo CID.": "The number you log in to VATSIM with, e.g. 1234567. VATSIM hours are public: since VATSIM blocks the direct call from the browser, the reading goes through public relays with just the CID.",
+  "Incolla qui la tua API Key IVAO, poi premi “Cerca le ore” qui sotto. Serve per aggiornare le ore IVAO dal vivo e viene salvata solo su questo dispositivo: alla prossima apertura la trovi già inserita, senza doverla rimettere.": "Paste your IVAO API Key here, then press “Search hours” below. It's used to update your IVAO hours live and is saved only on this device: next time you open the app you'll find it already entered, without having to type it again.",
+  "Incolla qui la tua API Key IVAO": "Paste your IVAO API Key here",
+  "Mostra la chiave": "Show the key",
+  "Nascondi la chiave": "Hide the key",
+  "Cancella la chiave salvata": "Delete the saved key",
+  "VATSIM pubblica le ore di chiunque, IVAO no: le rilascia solo con la tua API Key personale. La chiave salvata resta su questo dispositivo e viene mandata solo a IVAO quando cerchi le ore. Senza API Key puoi comunque scrivere le ore IVAO a mano nella scheda IVAO più sopra.": "VATSIM publishes everyone's hours, IVAO doesn't: it only releases them with your personal API Key. The saved key stays on this device and is only sent to IVAO when you search your hours. Without an API Key you can still type your IVAO hours by hand in the IVAO card above.",
+  "Non hai ancora l’API Key IVAO? Ecco come crearla": "Don't have an IVAO API Key yet? Here's how to create one",
+  "Apri": "Open",
+  "e accedi con il tuo account IVAO.": "and log in with your IVAO account.",
+  "Crea un’applicazione di tipo": "Create an application of type",
+  "(nome a piacere, es. “Le mie ore”).": "(any name you like, e.g. “My hours”).",
+  "Nell’applicazione premi": "In the application, press",
+  "e copia la chiave generata.": "and copy the generated key.",
+  "Incollala nel campo": "Paste it into the",
+  "qui sopra e premi “Cerca le ore”.": "field above and press “Search hours”.",
+  "Cerca le ore": "Search hours",
+  "Stesso numero per entrambe": "Same number for both",
+  "VID, CID e API Key restano salvati solo su questo dispositivo, così alla prossima apertura le ore si caricano da sole; puoi cambiarli quando vuoi per controllare un altro profilo. Le ore VATSIM sono pubbliche; siccome VATSIM blocca la chiamata diretta dal browser, la lettura passa da relay pubblici con il solo CID, provandone più d’uno finché uno risponde. Se anche i relay non rispondono, nella scheda VATSIM puoi scrivere le ore a mano.": "VID, CID and API Key stay saved only on this device, so next time you open the app your hours load by themselves; you can change them whenever you like to check another profile. VATSIM hours are public; since VATSIM blocks the direct call from the browser, the reading goes through public relays with just the CID, trying several until one answers. If even the relays don't answer, you can type your hours by hand in the VATSIM card.",
+  "Dati:": "Data:",
+  "· controlli in tempo reale da": "· real-time controllers from",
+  "· mappe live": "· live maps",
+  "· confini settori": "· sector boundaries",
+  ". Pagina non ufficiale, non affiliata a IVAO o VATSIM.": ". Unofficial page, not affiliated with IVAO or VATSIM.",
+  "⚠ Questo browser non mi lascia salvare la chiave sul dispositivo: dovrai reinserirla a ogni apertura.": "⚠ This browser won't let me save the key on the device: you'll have to enter it again every time you open the app.",
+  "✓ Chiave salvata su questo dispositivo: la ritrovi già inserita alla prossima apertura.": "✓ Key saved on this device: you'll find it already entered next time you open the app.",
+  "Appena incolli la chiave, la salvo su questo dispositivo per le prossime volte.": "As soon as you paste the key, I'll save it on this device for next time.",
+  "Chiave ricevuta: sto caricando le ore IVAO…": "Key received: loading your IVAO hours…",
+  "Fatto: ore IVAO caricate con la chiave appena inserita.": "Done: IVAO hours loaded with the key you just entered.",
+  "Ore IVAO non caricate: nella scheda IVAO trovi il motivo e il pulsante per riprovare.": "IVAO hours not loaded: in the IVAO card you'll find the reason and the button to try again.",
+  "Chiave cancellata da questo dispositivo. Incollane una nuova quando vuoi.": "Key deleted from this device. Paste a new one whenever you like.",
+  "CERCO…": "SEARCHING…",
+  "NON TROVATO": "NOT FOUND",
+  "ERRORE": "ERROR",
+  "CARICAMENTO…": "LOADING…",
+  "CHIAVE MANCANTE": "KEY MISSING",
+  "ERRORE DI CARICAMENTO": "LOADING ERROR",
+  "Rating pilota": "Pilot rating",
+  "Rating ATC": "ATC rating",
+  "Divisione": "Division",
+  "Regione": "Region",
+  "Paese": "Country",
+  "Iscritto dal": "Member since",
+  "Ore ATC per rating": "ATC hours by rating",
+  "Inattivo": "Inactive",
+  "Online adesso": "Online now",
+  "⚪ Non risulti online su IVAO in questo momento.": "⚪ You don't appear to be online on IVAO right now.",
+  "⚪ Non risulti online su VATSIM in questo momento.": "⚪ You don't appear to be online on VATSIM right now.",
+  "Profilo ufficiale VATSIM ↗": "Official VATSIM profile ↗",
+  "Profilo IVAO (login) ↗": "IVAO profile (login) ↗",
+  "Nelle Impostazioni manca il VID IVAO.": "The IVAO VID is missing in the Settings.",
+  "Riprovo a caricare le ore IVAO…": "Trying to load the IVAO hours again…",
+  "Fatto: ore IVAO caricate.": "Done: IVAO hours loaded.",
+  "Ore IVAO ancora non caricate: il motivo è scritto nella scheda IVAO.": "IVAO hours still not loaded: the reason is written in the IVAO card.",
+  "IVAO non riconosce questa API Key: potrebbe essere stata rigenerata o copiata incompleta. Creane una nuova su developers.ivao.aero (Reset API Key) e incollala nelle Impostazioni: appena la incolli, riprovo da solo.": "IVAO doesn't recognise this API Key: it may have been regenerated or copied incompletely. Create a new one on developers.ivao.aero (Reset API Key) and paste it in the Settings: as soon as you paste it, I'll try again by myself.",
+  "L’applicazione IVAO collegata a questa API Key risulta disattivata: riattivala o ricreala su developers.ivao.aero e incolla la nuova chiave nelle Impostazioni.": "The IVAO application linked to this API Key is deactivated: reactivate it or recreate it on developers.ivao.aero and paste the new key in the Settings.",
+  "Il VID non risulta su IVAO (errore 404): controlla il numero nelle Impostazioni.": "The VID doesn't exist on IVAO (error 404): check the number in the Settings.",
+  "Questo browser non riesce a raggiungere il server IVAO (la chiamata diretta viene bloccata prima di arrivare a IVAO: succede sul PC, mentre da telefono e APK le ore si caricano). Riprova con il pulsante qui sotto; se resta bloccato, sul PC usa il file HTML locale o scrivi le ore a mano, e intanto sopra resta l’ultimo valore salvato su questo dispositivo.": "This browser can't reach the IVAO server (the direct call is blocked before it gets to IVAO: this happens on PC, while on phone and APK the hours load fine). Try again with the button below; if it stays blocked, on PC use the local HTML file or type your hours by hand, and meanwhile the last value saved on this device stays above.",
+  "⚠ Manca l’API Key IVAO su questo dispositivo, quindi non posso aggiornare le ore: sopra vedi l’ultimo valore salvato su questo dispositivo. Tocca “Inserisci l’API Key IVAO”, incollala nelle Impostazioni e le ore si ricaricano da sole.": "⚠ The IVAO API Key is missing on this device, so I can't update the hours: above you see the last value saved on this device. Tap “Enter the IVAO API Key”, paste it in the Settings and the hours will reload by themselves.",
+  "Ore IVAO non caricate: manca l’API Key IVAO su questo dispositivo.": "IVAO hours not loaded: the IVAO API Key is missing on this device.",
+  "Tocca “Inserisci l’API Key IVAO” qui sotto, incollala nelle Impostazioni e le ore si caricano da sole. In alternativa scrivi le ore a mano qui sotto.": "Tap “Enter the IVAO API Key” below, paste it in the Settings and the hours will load by themselves. Alternatively, type your hours by hand below.",
+  "Sto aggiornando le ore IVAO dal server: intanto sopra vedi l’ultimo valore salvato su questo dispositivo.": "Updating the IVAO hours from the server: meanwhile, above you see the last value saved on this device.",
+  "Sto caricando le ore IVAO dal server IVAO…": "Loading the IVAO hours from the IVAO server…",
+  "Ore IVAO non caricate.": "IVAO hours not loaded.",
+  "Scrivi prima uno dei due numeri, poi te lo copio nell’altro campo.": "Type one of the two numbers first, then I'll copy it into the other field.",
+  "Numero copiato. Premi “Cerca le ore”.": "Number copied. Press “Search hours”.",
+  "Riepilogo copiato: incollalo dove vuoi.": "Summary copied: paste it wherever you like.",
+  "Inserisci almeno un numero: il VID IVAO, il CID VATSIM, o entrambi.": "Enter at least one number: the IVAO VID, the VATSIM CID, or both.",
+  "I numeri sembrano troppo corti: controlla VID e CID.": "The numbers look too short: check VID and CID.",
+  "Cerco le ore…": "Searching hours…",
+  "Fatto: ore aggiornate da entrambe le reti.": "Done: hours updated from both networks.",
+  "Nel totale in alto ci sono già le ultime ore IVAO salvate su questo dispositivo. Per aggiornarle dal vivo apri le Impostazioni in fondo alla pagina, incolla la tua API Key e premi di nuovo “Cerca le ore”.": "The total at the top already includes the latest IVAO hours saved on this device. To update them live, open the Settings at the bottom of the page, paste your API Key and press “Search hours” again.",
+  "Fatto in parte: una rete ha risposto, l’altra no. Dettagli nelle schede IVAO e VATSIM.": "Partly done: one network answered, the other didn't. Details in the IVAO and VATSIM cards.",
+  "Per aggiornare le ore IVAO dal vivo apri le Impostazioni in fondo alla pagina e incolla la tua API Key, oppure scrivi le ore a mano nella scheda IVAO.": "To update the IVAO hours live, open the Settings at the bottom of the page and paste your API Key, or type your hours by hand in the IVAO card.",
+  "Nessuna rete ha restituito le ore: controlla i numeri e riprova.": "Neither network returned the hours: check the numbers and try again.",
+  "Qualcosa è andato storto durante la ricerca: i dettagli sono nelle schede IVAO e VATSIM, riprova tra poco.": "Something went wrong during the search: the details are in the IVAO and VATSIM cards, try again shortly.",
+  "Il caricamento automatico delle ore si è interrotto: apri le Impostazioni e premi “Cerca le ore”.": "The automatic loading of the hours was interrupted: open the Settings and press “Search hours”.",
+  "Ore IVAO non caricate: il caricamento si è interrotto senza risposta da IVAO.": "IVAO hours not loaded: loading was interrupted with no answer from IVAO.",
+  "⚠ Riprova con il pulsante “Riprova a caricare le ore IVAO” qui sotto, oppure apri le Impostazioni e premi “Cerca le ore”.": "⚠ Try again with the “Try loading the IVAO hours again” button below, or open the Settings and press “Search hours”.",
+  "In rotta · controllo d’area": "En route · area control",
+  "Area di arrivo": "Arrival area",
+  "Delivery · autorizzazioni": "Delivery · clearances",
+  "Ground · terra": "Ground",
+  "Torre": "Tower",
+  "Avvicinamento": "Approach",
+  "Partenze": "Departures",
+  "Controllo d’area": "Area control",
+  "Informazioni di volo": "Flight information",
+  "ATIS: nessuno attivo a questo aeroporto su questa rete in questo momento.": "ATIS: none active at this airport on this network right now.",
+  "Arrivi e partenze": "Arrivals and departures",
+  "Arrivi": "Arrivals",
+  "Decollo e atterraggio": "Takeoff and landing",
+  "Decollo": "Takeoff",
+  "Atterraggio": "Landing",
+  "Piste in uso": "Runways in use",
+  "Pista in uso": "Runway in use",
+  "Piste in uso non indicate nel testo ATIS: leggi il testo completo qui sotto.": "Runways in use not stated in the ATIS text: read the full text below.",
+  "Leggi il testo ATIS completo": "Read the full ATIS text",
+  "● coperto": "● covered",
+  "○ solo ATIS": "○ ATIS only",
+  "◐ parziale": "◐ partial",
+  "○ scoperto": "○ uncovered",
+  "Nessun controllo d’area online in questa zona.": "No area controller online in this zone.",
+  "Nessun controllo online a questo aeroporto — UNICOM 122.800.": "No controller online at this airport — UNICOM 122.800.",
+  "nessuno sulla tua stessa tratta in questo momento": "nobody on your exact route right now",
+  "✈ Traffico:": "✈ Traffic:",
+  "Non riesco a leggere i controlli": "I can't read the controllers",
+  "Entrambe le reti non hanno risposto in questo momento. Riprova tra poco con “Aggiorna adesso”.": "Neither network answered right now. Try again shortly with “Refresh now”.",
+  "Nessun controllo su nessuna delle due reti": "No controller on either network",
+  "Pari: copertura equivalente": "Tie: equivalent coverage",
+  "Servono due codici ICAO di 4 lettere, es. LIRF per Roma Fiumicino e EHAM per Amsterdam.": "You need two 4-letter ICAO codes, e.g. LIRF for Rome Fiumicino and EHAM for Amsterdam.",
+  "Partenza e arrivo sono uguali: metti due aeroporti diversi per confrontare la tratta.": "Departure and arrival are the same: enter two different airports to compare the route.",
+  "Controllo le due reti…": "Checking both networks…",
+  "Controllo in corso…": "Check in progress…",
+  "Non sono riuscito a leggere i controlli IVAO in questo momento.": "I couldn't read the IVAO controllers right now.",
+  "Non sono riuscito a leggere i controlli VATSIM in questo momento.": "I couldn't read the VATSIM controllers right now.",
+  "Il controllo tratta si è interrotto per un errore imprevisto.": "The route check was interrupted by an unexpected error.",
+  "Controllo non riuscito": "Check failed",
+  "Il controllo tratta non è partito: premi “Controlla i controlli” per riprovare.": "The route check didn't start: press “Check the controllers” to try again.",
+  "Controllo tratta non partito": "Route check didn't start",
+  "Il controllo dei controlli online non si è avviato. Premi “Aggiorna adesso” qui sopra per riprovare.": "The online-controllers check didn't start. Press “Refresh now” above to try again.",
+  "Controllo tratta non partito: premi “Aggiorna adesso”.": "Route check didn't start: press “Refresh now”.",
+  "Partenza:": "Departure:",
+  "Arrivo:": "Arrival:",
+  "In rotta:": "En route:",
+  "solo ATIS online": "ATIS only online",
+  "nessun controllo online (UNICOM 122.800)": "no controller online (UNICOM 122.800)",
+  "nessun controllo d’area online": "no area controller online",
+  "durata allargata": "extended duration",
+  "copertura parziale": "partial coverage",
+  "fuori area di partenza": "outside departure area",
+  "⏱ circa": "⏱ about",
+  "Controlla tratta e ATIS ↓": "Check route and ATIS ↓",
+  "Prepara per Newsky ↗": "Prepare for Newsky ↗",
+  "Imposta su SimBrief ↗": "Set up in SimBrief ↗",
+  "copia i dati del volo libero e prova ad aprire l’app ACARS, che si apre sulla home senza i dati già inseriti (Newsky non accetta prenotazioni da collegamenti esterni): lì scegli Volo libero, compagnia e aereo, poi incolla a mano i dati copiati, che dopo il clic trovi anche nel riquadro qui sotto. Se l’app non si apre, aprila a mano e incolla i dati copiati (il collegamento newsky:// richiede una registrazione una tantum sul PC).": "copies the free-flight details and tries to open the ACARS app, which opens on its home screen without the details already entered (Newsky doesn't accept bookings from external links): there you choose Free flight, airline and aircraft, then paste the copied details by hand — after the click you'll also find them in the box below. If the app doesn't open, open it yourself and paste the copied details (the newsky:// link needs a one-time registration on the PC).",
+  "apre il dispatch già compilato con tratta, orario UTC e durata stimata; aereo e compagnia li scegli lì.": "opens the dispatch already filled in with route, UTC time and estimated duration; you choose aircraft and airline there.",
+  "Dati per Newsky da inserire a mano nell’app ACARS": "Newsky details to enter by hand in the ACARS app",
+  "Preparo Newsky…": "Preparing Newsky…",
+  "L’aeroporto di partenza deve essere un codice ICAO di 4 lettere, es. LIMC, oppure lascia il campo vuoto.": "The departure airport must be a 4-letter ICAO code, e.g. LIMC, or leave the field empty.",
+  "Cerco le tratte…": "Searching routes…",
+  "Sto leggendo i controlli online in questo momento…": "Reading the controllers online right now…",
+  "Non riesco a leggere il dataset degli aeroporti, senza coordinate non posso stimare le tratte.": "I can't read the airport dataset; without coordinates I can't estimate the routes.",
+  "Dataset aeroporti non letto.": "Airport dataset not read.",
+  "Premi “Proponimi le tratte” per riprovare; intanto la sezione tratta qui sotto funziona come sempre.": "Press “Suggest routes for me” to try again; meanwhile the route section below works as always.",
+  "Feed live non raggiungibili.": "Live feeds unreachable.",
+  "Riprova tra poco con “Aggiorna con l’ATC di adesso”.": "Try again shortly with “Refresh with the ATC online now”.",
+  "La ricerca delle tratte si è interrotta per un errore imprevisto.": "The route search was interrupted by an unexpected error.",
+  "Ricerca non riuscita.": "Search failed.",
+  "Premi “Proponimi le tratte” per riprovare.": "Press “Suggest routes for me” to try again.",
+  "La durata personalizzata va da 30 a 600 minuti.": "The custom duration must be between 30 and 600 minutes.",
+  "Le proposte non sono partite: premi “Proponimi le tratte” per riprovare.": "The suggestions didn't start: press “Suggest routes for me” to try again.",
+  "non ha ancora risposto dentro la pagina. Premi “Ricarica la mappa” per riprovare, oppure “Accedi a IVAO WebEye (a tutto schermo)”: è lo stesso sito, in una scheda sua.": "hasn't answered inside the page yet. Press “Reload the map” to try again, or “Log in to IVAO WebEye (full screen)”: it's the same site, in its own tab.",
+  "Sto ricaricando la mappa ufficiale": "Reloading the official",
+  "Caricamento…": "Loading…",
+  "Cerco…": "Searching…",
+  "Sto caricando aerei in volo e controlli ATC online su VATSIM…": "Loading aircraft in flight and ATC controllers online on VATSIM…",
+  "Non sono riuscito a leggere i dati live VATSIM in questo momento, né direttamente né dai relay di riserva. Riprova tra poco: se continua, apri VATSIM Radar con il pulsante qui sotto.": "I couldn't read the live VATSIM data right now, neither directly nor from the backup relays. Try again shortly: if it keeps happening, open VATSIM Radar with the button below.",
+  "Mappa VATSIM non caricata: i dati live non hanno risposto. Premi “Riprova” sulla mappa o “Aggiorna la mappa”.": "VATSIM map not loaded: the live data didn't answer. Press “Retry” on the map or “Refresh the map”.",
+  "Mappa VATSIM non disegnabile qui": "VATSIM map can't be drawn here",
+  "La libreria della mappa non si è caricata in questa copia dell’app.": "The map library didn't load in this copy of the app.",
+  "Questo ambiente non riesce a disegnare la mappa interattiva.": "This environment can't draw the interactive map.",
+  "Intanto, dai dati live VATSIM:": "Meanwhile, from the live VATSIM data:",
+  "Aeroporti di partenza più trafficati adesso:": "Busiest departure airports right now:",
+  "Per la mappa completa apri": "For the full map, open",
+  "Questo browser o contenitore blocca lo schermo intero vero, quindi ho allargato la mappa VATSIM a tutta la finestra: per uscire premi “Esci da schermo intero” in alto a destra sulla mappa, oppure il tasto Esc.": "This browser or container blocks true full screen, so I've stretched the VATSIM map to the whole window: to exit, press “Exit full screen” at the top right of the map, or the Esc key.",
+  "⚠ Questo browser o contenitore blocca lo schermo intero qui dentro: premi “Accedi a IVAO WebEye (a tutto schermo)” per vederla in una scheda sua, oppure “Ricarica la mappa” per riprovare qui.": "⚠ This browser or container blocks full screen in here: press “Log in to IVAO WebEye (full screen)” to see it in its own tab, or “Reload the map” to try again here.",
+  "Scrivi un codice ICAO di 4 lettere, es. EHAM o LIRF.": "Type a 4-letter ICAO code, e.g. EHAM or LIRF.",
+  "Non sono riuscito a leggere il feed pubblico IVAO in questo momento. Riprova tra poco, oppure apri WebEye a tutto schermo con il pulsante qui sopra.": "I couldn't read IVAO's public feed right now. Try again shortly, or open WebEye full screen with the button above.",
+  "Volo": "Flight",
+  "Controllo ATC": "ATC control",
+  "Chiudi la scheda": "Close the card",
+  "Posizioni sullo stesso settore": "Positions on the same sector",
+  "Aggiorna dati": "Refresh data",
+  "Aggiorno…": "Refreshing…",
+  "Note del controllo": "Controller notes",
+  "In volo": "In flight",
+  "A terra": "On ground",
+  "Dati live": "Live data",
+  "Altitudine": "Altitude",
+  "Velocità al suolo": "Ground speed",
+  "Prua": "Heading",
+  "ETA stimata (UTC)": "Estimated ETA (UTC)",
+  "Posizione": "Position",
+  "Frequenza": "Frequency",
+  "Rotta": "Route",
+  "Note (remarks)": "Remarks",
+  "Dati VATSIM non ancora letti: premi “Aggiorna la mappa”.": "VATSIM data not read yet: press “Refresh the map”.",
+  "Per il controllo d’area non c’è un ATIS di settore: l’ATIS è quello dei singoli aeroporti — tocca la torre o l’avvicinamento dell’aeroporto per leggerlo.": "There's no sector ATIS for area control: the ATIS belongs to the individual airports — tap the airport's tower or approach to read it.",
+  "e": "and"
+};
+
+  /* Frasi composte con dati variabili (numeri, callsign, codici ICAO,
+     orari): tradotte con modelli, i dati live restano intatti. */
+  var PATTERNS = [
+    [/IVAO e VATSIM/g, "IVAO and VATSIM"],
+    [/^es\. /, "e.g. "],
+    [/^Es\. /, "E.g. "],
+    /* totale e schede ore */
+    [/^Totale parziale: mancano ancora le ore (.+)\.$/, "Partial total: the $1 hours are still missing."],
+    [/^Somma delle ore da pilota registrate sulle due reti \((.+)\)\.$/, "Sum of the pilot hours recorded on the two networks ($1)."],
+    [/^([\d.,]+) giorni in aria$/, "$1 days in the air"],
+    [/^h (\d+) m pilota$/, "h $1 m pilot"],
+    [/ da pilota(?= ·|$)/g, " as pilot"],
+    [/ da ATC(?= ·|$)/g, " as ATC"],
+    [/dati ufficiali IVAO/g, "official IVAO data"],
+    [/dati ufficiali VATSIM/g, "official VATSIM data"],
+    [/inserite a mano/g, "entered manually"],
+    [/ultimo valore salvato su questo dispositivo il (\S+) alle (\S+)/g,
+     "last value saved on this device on $1 at $2"],
+    [/ultimo valore salvato su questo dispositivo/g, "last value saved on this device"],
+    [/^VID (\d+) · SALVATO$/, "VID $1 · SAVED"],
+    [/^Il CID (\d+) non risulta su VATSIM\.$/, "CID $1 doesn't exist on VATSIM."],
+    [/^Non sono riuscito a leggere le ore VATSIM per il CID (\d+) in questo momento\.$/,
+     "I couldn't read the VATSIM hours for CID $1 right now."],
+    [/^Controlla che il CID sia giusto, oppure apri il$/,
+     "Check that the CID is correct, or open the"],
+    [/^profilo ufficiale$/, "official profile"],
+    [/^, riprova tra poco o scrivi le ore a mano qui sotto\.$/,
+     ", try again shortly or type your hours by hand below."],
+    [/^IVAO ha rifiutato la chiave \(errore (\d+)( · [^)]+)?\)\. Controlla di averla copiata intera da developers\.ivao\.aero, oppure rigenerala e incolla quella nuova nelle Impostazioni\.$/,
+     "IVAO rejected the key (error $1$2). Check that you copied it in full from developers.ivao.aero, or regenerate it and paste the new one in the Settings."],
+    [/^Il server IVAO ha risposto con un errore \(HTTP (\d+)\)\. Riprova tra poco con il pulsante qui sotto\.$/,
+     "The IVAO server answered with an error (HTTP $1). Try again shortly with the button below."],
+    [/^⚠ IVAO ha risposto ma senza le ore di questo VID: riprova tra poco, oppure scrivi le ore a mano qui sotto\.(.*)$/,
+     "⚠ IVAO answered but without this VID's hours: try again shortly, or type your hours by hand below.$1"],
+    [/ Intanto sopra resta l’last value saved on this device, con la sua data\./g,
+     " Meanwhile, the last value saved on this device stays above, with its date."],
+    [/ Oppure scrivi le ore a mano qui sotto: il totale si aggiorna lo stesso\./g,
+     " Or type your hours by hand below: the total updates anyway."],
+    /* impostazioni: riga riassuntiva */
+    [/VID e CID da inserire/g, "VID and CID to enter"],
+    [/API Key IVAO salvata ✓/g, "IVAO API Key saved ✓"],
+    [/API Key IVAO mancante/g, "IVAO API Key missing"],
+    [/ — tocca per aprire$/g, " — tap to open"],
+    [/ — tocca per chiudere$/g, " — tap to close"],
+    [/^Sto interrogando (.+)…$/, "Querying $1…"],
+    /* online adesso */
+    [/^come pilota con callsign$/, "as pilot with callsign"],
+    [/^come ATC su$/, "as ATC on"],
+    [/^come osservatore con callsign$/, "as observer with callsign"],
+    [/^come Follow Me con callsign$/, "as Follow Me with callsign"],
+    [/online da (\d+) min/g, "online for $1 min"],
+    [/online da (\d+) h (\d+) m/g, "online for $1 h $2 m"],
+    [/online da (\d+) m(?![a-z])/g, "online for $1 m"],
+    /* tratta: copertura, ATIS, verdetto */
+    [/^([\d.,]+) punti · (\d+) fasi su (\d+) coperte$/, "$1 points · $2 of $3 phases covered"],
+    [/^([\d.,]+) punti · (\d+)\/(\d+) fasi coperte$/, "$1 points · $2/$3 phases covered"],
+    [/^(\d+) pilot[ai] sulla tua stessa tratta$/, "$1 pilot(s) on your exact route"],
+    [/^(\d+) pilot[ai]$/, "$1 pilot(s)"],
+    [/^in partenza o arrivo a ([A-Z]{4}) e ([A-Z]{4}) ·$/,
+     "departing from or arriving at $1 and $2 ·"],
+    [/^Dati solo da (IVAO|VATSIM)$/, "Data from $1 only"],
+    [/^(IVAO|VATSIM) non ha risposto, quindi non posso confrontare\. Su (IVAO|VATSIM) la copertura di ([A-Z]{4}) → ([A-Z]{4}) vale ([\d.,]+) punti, con (\d+) fasi su (\d+) coperte: dettagli qui sotto\.$/,
+     "$1 didn't answer, so I can't compare. On $2 the coverage of $3 → $4 is worth $5 points, with $6 of $7 phases covered: details below."],
+    [/^IVAO ([\d.,]+) punti \((\d+)\/(\d+) fasi\) · VATSIM ([\d.,]+) punti \((\d+)\/(\d+) fasi\)$/,
+     "IVAO $1 points ($2/$3 phases) · VATSIM $4 points ($5/$6 phases)"],
+    [/^Per (.+) → (.+) in questo momento non c’è copertura né su IVAO né su VATSIM: voleresti su UNICOM 122\.800 in entrambi i casi\.(.*)$/,
+     "For $1 → $2 there's no coverage right now on either IVAO or VATSIM: you'd fly on UNICOM 122.800 either way.$3"],
+    [/ Se vuoi compagnia, su (IVAO|VATSIM) c’è più traffico intorno ai due aeroporti\./g,
+     " If you want company, there's more traffic around the two airports on $1."],
+    [/^Su questa tratta IVAO e VATSIM si equivalgono, scegli pure la rete che preferisci\.(.*)$/,
+     "On this route IVAO and VATSIM are even, so pick whichever network you prefer.$1"],
+    [/ Però su (IVAO|VATSIM) c’è molto più traffico intorno ai due aeroporti \((\d+) piloti contro (\d+)\): se vuoi compagnia, vola lì\./g,
+     " But on $1 there's much more traffic around the two airports ($2 pilots against $3): if you want company, fly there."],
+    [/^Consiglio: vola su (IVAO|VATSIM)$/, "Recommendation: fly on $1"],
+    [/^Per (.+) → (.+), (IVAO|VATSIM) (.+), mentre su (IVAO|VATSIM) la copertura è più debole\.(.*)$/,
+     "For $1 → $2, $3 $4, while on $5 the coverage is weaker.$6"],
+    [/, (IVAO|VATSIM) a (.+?) ha Torre o Avvicinamento online/g,
+     ", $1 has Tower or Approach online at $2"],
+    [/ e a (.+?) ha Torre o Avvicinamento online/g,
+     " and has Tower or Approach online at $1"],
+    [/ e copre meglio il controllo d’area lungo la tratta/g,
+     " and covers the area control along the route better"],
+    [/copre meglio il controllo d’area lungo la tratta/g,
+     "covers the area control along the route better"],
+    [/ha la copertura complessiva migliore ai due aeroporti/g,
+     "has the best overall coverage at the two airports"],
+    [/ In compenso su (IVAO|VATSIM) c’è più traffico \((\d+) piloti intorno ai due aeroporti contro (\d+)\)\./g,
+     " On the other hand, there's more traffic on $1 ($2 pilots around the two airports against $3)."],
+    [/^Sto leggendo i controlli online su IVAO e VATSIM per ([A-Z]{4}) → ([A-Z]{4})…$/,
+     "Reading the controllers online on IVAO and VATSIM for $1 → $2…"],
+    [/^Sto interrogando i feed live di IVAO e VATSIM per (.+?) → (.+?)\. Se una rete è lenta può volerci qualche secondo: qui sotto comparirà il consiglio, oppure un errore chiaro con il pulsante per riprovare\.$/,
+     "Querying the live IVAO and VATSIM feeds for $1 → $2. If a network is slow it may take a few seconds: below you'll see the recommendation, or a clear error with a button to try again."],
+    [/^Controllo tentato alle (\S+) per (.+?) → (.+?), ma nessuna delle due reti ha risposto\.$/,
+     "Check attempted at $1 for $2 → $3, but neither network answered."],
+    [/^Controlli letti alle (\S+) solo da (IVAO|VATSIM) per (.+?) → (.+?): l’altra rete non ha risposto\.$/,
+     "Controllers read at $1 from $2 only for $3 → $4: the other network didn't answer."],
+    [/^Controlli letti alle (\S+) per (.+?) → (.+?)\. Possono connettersi o scollegarsi in qualsiasi momento: aggiorna prima di partire\.$/,
+     "Controllers read at $1 for $2 → $3. They can connect or disconnect at any moment: refresh before you depart."],
+    [/^Qualcosa è andato storto leggendo i controlli di ([A-Z]{4}) → ([A-Z]{4})\. Premi “Aggiorna adesso” per riprovare; se continua, guarda le$/,
+     "Something went wrong reading the controllers for $1 → $2. Press “Refresh now” to try again; if it keeps happening, look at the"],
+    [/^, WebEye IVAO e mappa live VATSIM\.$/, ", IVAO WebEye and the VATSIM live map."],
+    /* proposte tratta */
+    [/^Perché conviene: /, "Why it's a good pick: "],
+    [/Torre o Avvicinamento a entrambe le estremità/g, "Tower or Approach at both ends"],
+    [/Torre o Avvicinamento in partenza a ([A-Z]{4})/g, "Tower or Approach at departure ($1)"],
+    [/Torre o Avvicinamento in arrivo a ([A-Z]{4})/g, "Tower or Approach at arrival ($1)"],
+    [/controlli online a entrambe le estremità/g, "controllers online at both ends"],
+    [/controllo d’area online lungo la rotta/g, "area controller online along the route"],
+    [/(\d+) pilot[ai] sulla stessa tratta/g, "$1 pilot(s) on the same route"],
+    [/(\d+) piloti intorno ai due aeroporti/g, "$1 pilots around the two airports"],
+    [/durata quasi esatta rispetto a quella chiesta/g,
+     "duration almost exactly what you asked for"],
+    [/la copertura migliore disponibile in questo momento per questa durata/g,
+     "the best coverage available right now for this duration"],
+    [/ Sull’altra rete \((IVAO|VATSIM)\) la stessa tratta vale ([\d.,]+) punti di copertura\./g,
+     " On the other network ($1) the same route is worth $2 coverage points."],
+    [/^Controlla la tratta ([A-Z]{4}) verso ([A-Z]{4}) con ATIS$/,
+     "Check the $1 to $2 route with ATIS"],
+    [/^Prepara per Newsky la tratta ([A-Z]{4}) verso ([A-Z]{4}): copia i dati del volo libero e prova ad aprire l’app ACARS$/,
+     "Prepare the $1 to $2 route for Newsky: copies the free-flight details and tries to open the ACARS app"],
+    [/^Imposta su SimBrief la tratta ([A-Z]{4}) verso ([A-Z]{4}) con orario UTC e durata stimata già compilati$/,
+     "Set up the $1 to $2 route in SimBrief with UTC time and estimated duration already filled in"],
+    /* Newsky / SimBrief: messaggi di stato */
+    [/^Dati copiati ✓ \(li trovi anche nel riquadro qui sotto\) /,
+     "Details copied ✓ (you'll also find them in the box below) "],
+    [/^Copia automatica non riuscita: i dati sono nel riquadro qui sotto, da copiare a mano\. /,
+     "Automatic copy failed: the details are in the box below, to copy by hand. "],
+    [/Provo ad aprire l’app ACARS di Newsky…/g, "Trying to open the Newsky ACARS app…"],
+    [/L’app ACARS si apre sulla home, senza i dati già inseriti: scegli Volo libero, compagnia e aereo, poi incolla a mano i dati copiati\./g,
+     "The ACARS app opens on its home screen, without the details already entered: choose Free flight, airline and aircraft, then paste the copied details by hand."],
+    [/Se l’app ACARS non si è aperta, i dati copiati restano pronti: apri l’ACARS a mano \(si apre sulla home\), scegli Volo libero, compagnia e aereo, poi incollali lì\./g,
+     "If the ACARS app didn't open, the copied details stay ready: open ACARS yourself (it opens on its home screen), choose Free flight, airline and aircraft, then paste them there."],
+    [/^SimBrief aperto in una nuova scheda con ([A-Z]{4}) → ([A-Z]{4}), partenza (\d{2}:\d{2}) UTC e durata stimata (.+) già compilati: scegli aereo e compagnia e genera il piano\.$/,
+     "SimBrief opened in a new tab with $1 → $2, departure $3 UTC and estimated duration $4 already filled in: choose aircraft and airline and generate the plan."],
+    [/^Il browser ha bloccato la nuova scheda:$/, "The browser blocked the new tab:"],
+    [/^apri SimBrief con la tratta ([A-Z]{4}) → ([A-Z]{4}) già compilata$/,
+     "open SimBrief with the $1 → $2 route already filled in"],
+    /* planner: stati */
+    [/^Leggo l’ATC online adesso su (.+?) e cerco tratte da circa (.+?)( in partenza da [A-Z]{4})?…$/,
+     "Reading the ATC online now on $1 and searching for routes of about $2$3…"],
+    [/ in partenza da ([A-Z]{4})/g, " departing from $1"],
+    [/^Non trovo ([A-Z]{4}) nel dataset degli aeroporti: controlla il codice ICAO\.$/,
+     "I can't find $1 in the airport dataset: check the ICAO code."],
+    [/^([A-Z]{4}) non è nel dataset\.$/, "$1 is not in the dataset."],
+    [/^Controlla il codice, oppure svuota il campo e lascia scegliere a me la partenza\.$/,
+     "Check the code, or clear the field and let me choose the departure."],
+    [/^Nessuna delle due reti ha risposto alle (\S+): non posso proporre tratte senza l’ATC live\.$/,
+     "Neither network answered at $1: I can't suggest routes without the live ATC."],
+    [/^Proposte calcolate alle (\S+): nessuna tratta con ATC nel tempo scelto\.$/,
+     "Suggestions worked out at $1: no route with ATC in the chosen time."],
+    [/^In questo momento non c’è nessuna tratta con ATC online da circa (.+?)( in partenza da [A-Z]{4})?\.$/,
+     "Right now there's no route with ATC online of about $1$2."],
+    [/^Prova una durata diversa, allarga l’area di partenza( o togli l’aeroporto di partenza fisso)?, oppure riprova più tardi: la sera europea è il momento con più controlli online\.$/,
+     "Try a different duration, widen the departure area$1, or try again later: the European evening is when the most controllers are online."],
+    [/ o togli l’aeroporto di partenza fisso/g, " or remove the fixed departure airport"],
+    [/^Proposte calcolate alle (\S+) con l’ATC online in questo momento \((\d+) aeroporti con controllo sulle reti lette(; .+?)?\)\. Durate stimate, circa (.+?)\.(.*)$/,
+     "Suggestions worked out at $1 with the ATC online right now ($2 airports with a controller on the networks read$3). Estimated durations, about $4.$5"],
+    [/; (IVAO|VATSIM) non ha risposto, proposte solo dall’altra rete/g,
+     "; $1 didn't answer, suggestions from the other network only"],
+    [/ Con ATC a entrambe le estremità esattamente in (.+?) c’era poco o niente, quindi ho aggiunto le alternative più vicine, segnalate sulle schede\./g,
+     " With ATC at both ends in exactly $1 there was little or nothing, so I added the closest alternatives, flagged on the cards."],
+    /* mappa VATSIM: stato e riserva */
+    [/^aggiornata alle (\S+):$/, "updated at $1:"],
+    [/^(\d+) aerei in volo$/, "$1 aircraft in flight"],
+    [/^\((\d+) piloti a terra non mostrati\),$/, "($1 pilots on the ground not shown),"],
+    [/^(\d+) controlli ATC$/, "$1 ATC controllers"],
+    [/^con$/, "with"],
+    [/^(\d+) settori disegnati$/, "$1 sectors drawn"],
+    [/^\(nessun settore abbinabile in questo momento\)$/,
+     "(no sector could be matched right now)"],
+    [/^\(confini dei settori non letti: vedi i soli marcatori ATC\)$/,
+     "(sector boundaries not read: you only see the ATC markers)"],
+    [/\(posizioni ATC non lette in questo momento, premi “Aggiorna la mappa” per riprovare\)/g,
+     "(ATC positions not read right now, press “Refresh the map” to try again)"],
+    [/^(\d+) ATIS$/, "$1 ATIS"],
+    [/^online\. Centrata sull’Europa: trascina e zooma per esplorarla, “Aggiorna la mappa” per i dati nuovi\.$/,
+     "online. Centred on Europe: drag and zoom to explore it, “Refresh the map” for fresh data."],
+    [/^(La libreria della mappa non si è caricata in questa copia dell’app\.|Questo ambiente non riesce a disegnare la mappa interattiva\.) Intanto, dai dati live VATSIM:$/,
+     "$1 Meanwhile, from the live VATSIM data:"],
+    [/La libreria della mappa non si è caricata in questa copia dell’app\./g,
+     "The map library didn't load in this copy of the app."],
+    [/Questo ambiente non riesce a disegnare la mappa interattiva\./g,
+     "This environment can't draw the interactive map."],
+    [/^(\d+) piloti in volo$/, "$1 pilots in flight"],
+    [/^\((\d+) a terra\),$/, "($1 on the ground),"],
+    [/^· (\d+) partenze in piano di volo$/, "· $1 departures in flight plans"],
+    /* ATIS IVAO senza login */
+    [/^Leggo i controlli IVAO online a ([A-Z]{4})…$/,
+     "Reading the IVAO controllers online at $1…"],
+    [/^Nessun controllo IVAO online a$/, "No IVAO controller online at"],
+    [/^in questo momento \((\S+)\), quindi nessun ATIS da leggere\.$/,
+     "right now ($1), so there's no ATIS to read."],
+    [/^Controlli IVAO online a$/, "IVAO controllers online at"],
+    [/^alle (\S+):$/, "at $1:"],
+    [/^ATIS: i controlli online a ([A-Z]{4}) non hanno impostato un testo ATIS in questo momento\.$/,
+     "ATIS: the controllers online at $1 haven't set an ATIS text right now."],
+    /* scheda dettaglio VATSIM */
+    [/^Dati VATSIM aggiornati alle (\S+)( · aggiornamento non riuscito, dati delle \S+)?$/,
+     "VATSIM data updated at $1$2"],
+    [/ · aggiornamento non riuscito, dati delle (\S+)/g,
+     " · refresh failed, data from $1"],
+    [/^Nessun ATIS attivo a ([A-Z]{4}) su VATSIM in questo momento\.$/,
+     "No ATIS active at $1 on VATSIM right now."],
+    [/^Questo volo non risulta più online su VATSIM nell’ultimo aggiornamento \((\S+)\)\. Tocca la mappa vuota o la ✕ per chiudere\.$/,
+     "This flight no longer appears online on VATSIM in the latest update ($1). Tap the empty map or the ✕ to close."],
+    [/^Questo controllo non risulta più online su VATSIM nell’ultimo aggiornamento \((\S+)\)\. Tocca la mappa vuota o la ✕ per chiudere\.$/,
+     "This controller no longer appears online on VATSIM in the latest update ($1). Tap the empty map or the ✕ to close."],
+    [/^([\d.,]+) nm percorsi$/, "$1 nm flown"],
+    [/^([\d.,]+) nm rimanenti$/, "$1 nm remaining"],
+    [/^Alternato:$/, "Alternate:"],
+    [/^Utente (\S+)$/, "User $1"],
+    /* meta ATIS e tooltip mappa */
+    [/\bagg\. /g, "upd. "],
+    [/^Arrivi · /g, "Arrivals · "],
+    [/^Partenze · /g, "Departures · "],
+    [/^Arrivi e partenze · /g, "Arrivals and departures · "],
+    [/^Altimetro /g, "Altimeter "],
+    [/ · prua (\d+)°/g, " · heading $1°"],
+    /* tipi di posizione (scheda, tooltip, liste) */
+    [/Controllo d’area \(CTR\)/g, "Area control (CTR)"],
+    [/Avvicinamento \/ Partenze/g, "Approach / Departures"],
+    [/FSS · Informazioni/g, "FSS · Information"],
+    [/Informazioni di volo/g, "Flight information"],
+    [/Delivery · autorizzazioni/g, "Delivery · clearances"],
+    [/Ground · terra/g, "Ground"],
+    [/Controllo d’area/g, "Area control"],
+    [/\bAvvicinamento\b/g, "Approach"],
+    [/\bTorre\b/g, "Tower"],
+    [/\bPartenze\b/g, "Departures"],
+    [/\bArrivi\b/g, "Arrivals"],
+    [/\bDecollo\b/g, "Takeoff"],
+    [/\bAtterraggio\b/g, "Landing"],
+    [/\bcontrolli ATC\b/g, "ATC controllers"],
+    [/\bpiloti\b/g, "pilots"],
+    [/\bpilota\b/g, "pilot"],
+    [/\b\d{1,3}(?:\.\d{3})+,\d+\b/g, function(m){
+       return m.replace(/\./g, "\u0001").replace(",", ".").replace(/\u0001/g, ","); }],
+    [/\b(\d+),(\d{1,2})(?!\d)/g, "$1.$2"],
+    [/\b(\d{1,3})\.(\d{3})\b(?= nm| ft| h| points| days)/g, "$1,$2"],
+    [/\bpunti\b/g, "points"],
+    [/\bfasi\b/g, "phases"]
+  ];
+
+  var SKIP = "script,style,textarea,canvas,iframe,.atis-text,.vd-atis-text," +
+    ".vd-mono,.atc-call,.calls,.icao,.prop-names,.vd-ap-name,.vd-call," +
+    ".prop-route,.lang-picker,.maplibregl-ctrl";
+  var ATTRS = ["placeholder", "title", "aria-label"];
+  var lang = window.FF_LANG === "en" ? "en" : "it";
+  var originals = new WeakMap();   /* nodo di testo -> testo italiano */
+  var lastSet = new WeakMap();     /* nodo di testo -> ultimo testo scritto da noi */
+  var attrOriginals = new WeakMap(); /* elemento -> {attr: valore italiano} */
+  var attrLastSet = new WeakMap();
+  var applying = false;
+
+  function translateString(core){
+    if(!core) return core;
+    var hit = EXACT[core];
+    if(hit != null) return hit;
+    var out = core;
+    for(var i = 0; i < PATTERNS.length; i++)
+      out = out.replace(PATTERNS[i][0], PATTERNS[i][1]);
+    return out;
+  }
+  function translateText(text){
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text);
+    if(!m || !m[2]) return text;
+    var core = m[2].replace(/\s+/g, " ");
+    var out = translateString(core);
+    return out === core && m[2] === core ? text : m[1] + out + m[3];
+  }
+  function skipped(node){
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    return !el || (el.closest && el.closest(SKIP));
+  }
+  function applyTextNode(node){
+    if(skipped(node)) return;
+    if(!originals.has(node)) originals.set(node, node.nodeValue);
+    var original = originals.get(node);
+    var next = lang === "en" ? translateText(original) : original;
+    if(node.nodeValue !== next){
+      lastSet.set(node, next);
+      node.nodeValue = next;
+    }
+  }
+  function applyAttrs(el){
+    if(!el.getAttribute || skipped(el)) return;
+    var stored = attrOriginals.get(el), last = attrLastSet.get(el);
+    ATTRS.forEach(function(attr){
+      var value = el.getAttribute(attr);
+      if(value == null) return;
+      if(!stored){ stored = {}; attrOriginals.set(el, stored); }
+      if(!(attr in stored)) stored[attr] = value;
+      var next = lang === "en" ? translateText(stored[attr]) : stored[attr];
+      if(value !== next){
+        if(!last){ last = {}; attrLastSet.set(el, last); }
+        last[attr] = next;
+        el.setAttribute(attr, next);
+      }
+    });
+  }
+  function walk(root){
+    if(!root) return;
+    if(root.nodeType === 3){ applyTextNode(root); return; }
+    if(root.nodeType !== 1 && root.nodeType !== 11) return;
+    if(root.nodeType === 1) applyAttrs(root);
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    var node;
+    while((node = walker.nextNode())){
+      if(node.nodeType === 3) applyTextNode(node);
+      else applyAttrs(node);
+    }
+  }
+  function applyLang(next, save){
+    lang = next === "en" ? "en" : "it";
+    window.FF_LANG = lang;
+    window.FF_LOCALE = lang === "en" ? "en-GB" : "it-IT";
+    document.documentElement.lang = lang;
+    document.documentElement.setAttribute("data-lang", lang);
+    var caption = document.getElementById("langCaption");
+    if(caption) caption.textContent = lang === "en" ? "Language" : "Lingua";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-lang-choice]"), function(btn){
+      btn.setAttribute("aria-pressed",
+        btn.getAttribute("data-lang-choice") === lang ? "true" : "false");
+    });
+    if(save){
+      try { window.localStorage.setItem(LANG_STORE, lang); } catch(e){}
+    }
+    applying = true;
+    try { walk(document.body); } finally { applying = false; }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-lang-choice]"), function(btn){
+    btn.addEventListener("click", function(){
+      applyLang(btn.getAttribute("data-lang-choice"), true);
+    });
+  });
+  /* I contenuti generati dopo (stati, proposte, schede, tooltip) nascono
+     in italiano: li traduco appena compaiono, ricordando l'originale per
+     poter tornare all'italiano senza ricaricare nulla. */
+  if(window.MutationObserver){
+    var observer = new MutationObserver(function(mutations){
+      if(applying) return;
+      applying = true;
+      try {
+        mutations.forEach(function(mut){
+          if(mut.type === "childList"){
+            Array.prototype.forEach.call(mut.addedNodes, function(node){ walk(node); });
+          } else if(mut.type === "characterData"){
+            var node = mut.target;
+            if(lastSet.get(node) !== node.nodeValue){
+              originals.set(node, node.nodeValue);
+              applyTextNode(node);
+            }
+          } else if(mut.type === "attributes"){
+            var el = mut.target, attr = mut.attributeName;
+            var last = attrLastSet.get(el);
+            if(!last || last[attr] !== el.getAttribute(attr)){
+              var stored = attrOriginals.get(el);
+              if(!stored){ stored = {}; attrOriginals.set(el, stored); }
+              stored[attr] = el.getAttribute(attr);
+              applyAttrs(el);
+            }
+          }
+        });
+      } finally { applying = false; }
+    });
+    observer.observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ATTRS
+    });
+  }
+  applyLang(lang, false);
 })();
 </script>
 </body>
