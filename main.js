@@ -49,19 +49,45 @@ function setupAutoUpdate(win) {
     if (response === 0) autoUpdater.downloadUpdate().catch(() => {});
   });
 
-  autoUpdater.on('download-progress', (progress) => {
-    const percent = Math.max(0, Math.min(100, progress.percent || 0));
+  let progressWin = null;
+  function showProgress(percent) {
+    const pct = Math.round(Math.max(0, Math.min(100, percent || 0)));
     if (!win.isDestroyed()) {
-      win.setProgressBar(percent / 100);
-      win.setTitle(`Flight Finder — scaricamento aggiornamento ${Math.round(percent)}%`);
+      win.setProgressBar(pct / 100);
+      win.setTitle(`Flight Finder — scaricamento aggiornamento ${pct}%`);
     }
-  });
-
-  autoUpdater.on('update-downloaded', async () => {
+    if (!progressWin || progressWin.isDestroyed()) {
+      progressWin = new BrowserWindow({
+        width: 420, height: 150, resizable: false, minimizable: false,
+        maximizable: false, title: 'Aggiornamento Flight Finder',
+        autoHideMenuBar: true, parent: win.isDestroyed() ? undefined : win,
+        webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true },
+      });
+      progressWin.setMenuBarVisibility(false);
+      progressWin.on('closed', () => { progressWin = null; });
+    }
+    const html = '<!doctype html><meta charset="utf-8"><body style="font-family:Segoe UI,Arial,sans-serif;background:#111827;color:#f9fafb;margin:24px">' +
+      '<div style="font-size:16px;margin-bottom:14px">Scaricamento aggiornamento… ' + pct + '%</div>' +
+      '<div style="height:16px;background:#374151;border-radius:8px;overflow:hidden">' +
+      '<div style="height:100%;width:' + pct + '%;background:#38bdf8;transition:width .3s"></div></div></body>';
+    progressWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)).catch(() => {});
+    if (!progressWin.isVisible()) progressWin.show();
+  }
+  function hideProgress() {
+    if (progressWin && !progressWin.isDestroyed()) progressWin.close();
+    progressWin = null;
     if (!win.isDestroyed()) {
       win.setProgressBar(-1);
       win.setTitle('Flight Finder');
     }
+  }
+
+  autoUpdater.on('download-progress', (progress) => {
+    showProgress(progress.percent || 0);
+  });
+
+  autoUpdater.on('update-downloaded', async () => {
+    hideProgress();
     const { response } = await dialog.showMessageBox(win, {
       type: 'info',
       buttons: ['Riavvia e installa', 'Al prossimo avvio'],
@@ -73,14 +99,14 @@ function setupAutoUpdate(win) {
   });
 
   autoUpdater.on('error', () => {
-    if (!win.isDestroyed()) {
-      win.setProgressBar(-1);
-      win.setTitle('Flight Finder');
-    }
-    /* silenzioso: si riprova al prossimo avvio */
+    hideProgress();
+    /* silenzioso: si riprova al prossimo controllo */
   });
 
   autoUpdater.checkForUpdates().catch(() => {});
+  setInterval(() => {
+    autoUpdater.checkForUpdates().catch(() => {});
+  }, 15 * 60 * 1000);
 }
 
 const gotLock = app.requestSingleInstanceLock();
