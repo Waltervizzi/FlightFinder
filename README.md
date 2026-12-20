@@ -1,4 +1,4 @@
-# Ore IVAO e VATSIM
+# Flight Finder
 
 App Windows: totale ore volate su IVAO e VATSIM, mappe live, controllo ATC e ATIS, tratte suggerite in base al tempo disponibile, pulsanti Newsky e SimBrief.
 
