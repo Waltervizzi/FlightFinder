@@ -49,7 +49,19 @@ function setupAutoUpdate(win) {
     if (response === 0) autoUpdater.downloadUpdate().catch(() => {});
   });
 
+  autoUpdater.on('download-progress', (progress) => {
+    const percent = Math.max(0, Math.min(100, progress.percent || 0));
+    if (!win.isDestroyed()) {
+      win.setProgressBar(percent / 100);
+      win.setTitle(`Flight Finder — scaricamento aggiornamento ${Math.round(percent)}%`);
+    }
+  });
+
   autoUpdater.on('update-downloaded', async () => {
+    if (!win.isDestroyed()) {
+      win.setProgressBar(-1);
+      win.setTitle('Flight Finder');
+    }
     const { response } = await dialog.showMessageBox(win, {
       type: 'info',
       buttons: ['Riavvia e installa', 'Al prossimo avvio'],
@@ -60,7 +72,13 @@ function setupAutoUpdate(win) {
     if (response === 0) autoUpdater.quitAndInstall();
   });
 
-  autoUpdater.on('error', () => { /* silenzioso: si riprova al prossimo avvio */ });
+  autoUpdater.on('error', () => {
+    if (!win.isDestroyed()) {
+      win.setProgressBar(-1);
+      win.setTitle('Flight Finder');
+    }
+    /* silenzioso: si riprova al prossimo avvio */
+  });
 
   autoUpdater.checkForUpdates().catch(() => {});
 }
