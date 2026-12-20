@@ -797,6 +797,15 @@
             <span class="hint">Facoltativa: serve per aggiornare le ore IVAO dal vivo e viene salvata solo su questo dispositivo.</span>
           </label>
           <input id="welcomeKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Incolla qui la tua API Key IVAO">
+          <details class="keyhelp" open>
+            <summary>Non hai ancora l’API Key IVAO? Ecco come crearla</summary>
+            <ol>
+              <li>Apri <a href="https://developers.ivao.aero/" target="_blank" rel="noopener">developers.ivao.aero</a> e accedi con il tuo account IVAO.</li>
+              <li>Crea un’applicazione di tipo <strong>Third Party (Members) App</strong> (nome a piacere, es. “Le mie ore”).</li>
+              <li>Nell’applicazione premi <strong>Reset API Key</strong> e copia la chiave generata.</li>
+              <li>Incollala nel campo <strong>API Key IVAO</strong> qui sopra e premi “Salva e continua”.</li>
+            </ol>
+          </details>
         </section>
         <p class="welcome-status" id="welcomeStatus" aria-live="polite"></p>
         <div class="welcome-actions">
@@ -4761,7 +4770,8 @@ setTimeout(function(){
   "Inserisci i tuoi dati IVAO e VATSIM per vedere subito le tue ore. Restano salvati solo su questo dispositivo: dalla prossima apertura li trovi nell’ingranaggio ⚙ in alto a destra, senza chiederteli di nuovo.": "Enter your IVAO and VATSIM details to see your hours right away. They stay saved only on this device: from the next time you open the app you'll find them in the ⚙ gear at the top right, without being asked again.",
   "Salva e continua": "Save and continue",
   "Salta per ora": "Skip for now",
-  "Facoltativa: serve per aggiornare le ore IVAO dal vivo e viene salvata solo su questo dispositivo.": "Optional: it's used to update your IVAO hours live and is saved only on this device."
+  "Facoltativa: serve per aggiornare le ore IVAO dal vivo e viene salvata solo su questo dispositivo.": "Optional: it's used to update your IVAO hours live and is saved only on this device.",
+  "qui sopra e premi “Salva e continua”.": "field above and press “Save and continue”."
 };
 
   /* Frasi composte con dati variabili (numeri, callsign, codici ICAO,
@@ -5158,7 +5168,8 @@ fr:[
 "En vol","Au sol","Données en direct","Altitude","Vitesse sol","Cap","ETA estimée (UTC)","Position","Fréquence","Route","Remarques",
 "Données VATSIM pas encore lues : appuyez sur « Actualiser la carte ».",
 "Il n’y a pas d’ATIS de secteur pour le contrôle régional : l’ATIS appartient aux aéroports individuels — touchez la tour ou l’approche de l’aéroport pour le lire.",
-"et","comme ATC avec l’indicatif","en ligne.","En ligne","Ouvrir les paramètres","Fermer les paramètres","Données IVAO et VATSIM","Thème et langue","Ouvrez les paramètres et saisissez votre VID et votre CID","Bienvenue dans Flight","Saisissez vos données IVAO et VATSIM pour voir vos heures tout de suite. Elles restent enregistrées uniquement sur cet appareil : à la prochaine ouverture, vous les trouverez dans l’engrenage ⚙ en haut à droite, sans qu’on vous les redemande.","Enregistrer et continuer","Passer pour l’instant","Facultative : elle sert à mettre à jour vos heures IVAO en direct et n’est enregistrée que sur cet appareil."
+"et","comme ATC avec l’indicatif","en ligne.","En ligne","Ouvrir les paramètres","Fermer les paramètres","Données IVAO et VATSIM","Thème et langue","Ouvrez les paramètres et saisissez votre VID et votre CID","Bienvenue dans Flight","Saisissez vos données IVAO et VATSIM pour voir vos heures tout de suite. Elles restent enregistrées uniquement sur cet appareil : à la prochaine ouverture, vous les trouverez dans l’engrenage ⚙ en haut à droite, sans qu’on vous les redemande.","Enregistrer et continuer","Passer pour l’instant","Facultative : elle sert à mettre à jour vos heures IVAO en direct et n’est enregistrée que sur cet appareil.",
+"ci-dessus et appuyez sur « Enregistrer et continuer »."
 ],
 de:[
 "Design","Hell","Dunkel","Gesamtstunden","Gesamte Pilotenstunden · IVAO + VATSIM",
@@ -5308,7 +5319,8 @@ de:[
 "In der Luft","Am Boden","Livedaten","Höhe","Bodengeschwindigkeit","Kurs","Geschätzte ETA (UTC)","Position","Frequenz","Route","Bemerkungen",
 "VATSIM-Daten noch nicht gelesen: Drücke „Karte aktualisieren“.",
 "Für die Bereichskontrolle gibt es kein Sektor-ATIS: Das ATIS gehört zu den einzelnen Flughäfen — tippe auf Turm oder Anflug des Flughafens, um es zu lesen.",
-"und","als ATC mit Rufzeichen","online.","Online","Einstellungen öffnen","Einstellungen schließen","IVAO- und VATSIM-Daten","Design und Sprache","Öffne die Einstellungen und gib VID und CID ein","Willkommen bei Flight","Gib deine IVAO- und VATSIM-Daten ein, um deine Stunden sofort zu sehen. Sie bleiben nur auf diesem Gerät gespeichert: Beim nächsten Öffnen findest du sie im Zahnrad ⚙ oben rechts, ohne dass du erneut gefragt wirst.","Speichern und weiter","Vorerst überspringen","Optional: Er dient dazu, deine IVAO-Stunden live zu aktualisieren, und wird nur auf diesem Gerät gespeichert."
+"und","als ATC mit Rufzeichen","online.","Online","Einstellungen öffnen","Einstellungen schließen","IVAO- und VATSIM-Daten","Design und Sprache","Öffne die Einstellungen und gib VID und CID ein","Willkommen bei Flight","Gib deine IVAO- und VATSIM-Daten ein, um deine Stunden sofort zu sehen. Sie bleiben nur auf diesem Gerät gespeichert: Beim nächsten Öffnen findest du sie im Zahnrad ⚙ oben rechts, ohne dass du erneut gefragt wirst.","Speichern und weiter","Vorerst überspringen","Optional: Er dient dazu, deine IVAO-Stunden live zu aktualisieren, und wird nur auf diesem Gerät gespeichert.",
+"oben ein und drücke „Speichern und weiter“."
 ],
 es:[
 "Tema","Claro","Oscuro","Total de horas","Total de horas de piloto · IVAO + VATSIM",
@@ -5458,7 +5470,8 @@ es:[
 "En vuelo","En tierra","Datos en vivo","Altitud","Velocidad respecto al suelo","Rumbo","ETA estimada (UTC)","Posición","Frecuencia","Ruta","Observaciones",
 "Datos VATSIM aún no leídos: pulsa «Actualizar el mapa».",
 "No hay ATIS de sector para el control de área: el ATIS pertenece a los aeropuertos individuales — toca la torre o la aproximación del aeropuerto para leerlo.",
-"y","como ATC con indicativo","en línea.","En línea","Abrir los ajustes","Cerrar los ajustes","Datos de IVAO y VATSIM","Tema e idioma","Abre los ajustes e introduce tu VID y tu CID","Bienvenido a Flight","Introduce tus datos de IVAO y VATSIM para ver tus horas al instante. Quedan guardados solo en este dispositivo: desde la próxima apertura los encontrarás en el engranaje ⚙ de arriba a la derecha, sin que te los volvamos a pedir.","Guardar y continuar","Saltar por ahora","Opcional: sirve para actualizar tus horas IVAO en vivo y se guarda solo en este dispositivo."
+"y","como ATC con indicativo","en línea.","En línea","Abrir los ajustes","Cerrar los ajustes","Datos de IVAO y VATSIM","Tema e idioma","Abre los ajustes e introduce tu VID y tu CID","Bienvenido a Flight","Introduce tus datos de IVAO y VATSIM para ver tus horas al instante. Quedan guardados solo en este dispositivo: desde la próxima apertura los encontrarás en el engranaje ⚙ de arriba a la derecha, sin que te los volvamos a pedir.","Guardar y continuar","Saltar por ahora","Opcional: sirve para actualizar tus horas IVAO en vivo y se guarda solo en este dispositivo.",
+"de arriba y pulsa «Guardar y continuar»."
 ],
 pt:[
 "Tema","Claro","Escuro","Total de horas","Total de horas de piloto · IVAO + VATSIM",
@@ -5608,7 +5621,8 @@ pt:[
 "Em voo","Em terra","Dados em direto","Altitude","Velocidade no solo","Rumo","ETA estimada (UTC)","Posição","Frequência","Rota","Observações",
 "Dados VATSIM ainda não lidos: prima «Atualizar o mapa».",
 "Não há ATIS de setor para o controlo de área: o ATIS pertence aos aeroportos individuais — toque na torre ou na aproximação do aeroporto para o ler.",
-"e","como ATC com indicativo","online.","Online","Abrir as definições","Fechar as definições","Dados IVAO e VATSIM","Tema e idioma","Abra as definições e insira o VID e o CID","Bem-vindo ao Flight","Insira os seus dados IVAO e VATSIM para ver as suas horas de imediato. Ficam guardados apenas neste dispositivo: a partir da próxima abertura encontra-os na engrenagem ⚙ no canto superior direito, sem lhos pedirmos de novo.","Guardar e continuar","Saltar por agora","Opcional: serve para atualizar as suas horas IVAO em direto e fica guardada apenas neste dispositivo."
+"e","como ATC com indicativo","online.","Online","Abrir as definições","Fechar as definições","Dados IVAO e VATSIM","Tema e idioma","Abra as definições e insira o VID e o CID","Bem-vindo ao Flight","Insira os seus dados IVAO e VATSIM para ver as suas horas de imediato. Ficam guardados apenas neste dispositivo: a partir da próxima abertura encontra-os na engrenagem ⚙ no canto superior direito, sem lhos pedirmos de novo.","Guardar e continuar","Saltar por agora","Opcional: serve para atualizar as suas horas IVAO em direto e fica guardada apenas neste dispositivo.",
+"acima e prima «Guardar e continuar»."
 ],
 nl:[
 "Thema","Licht","Donker","Totaal uren","Totale pilotenuren · IVAO + VATSIM",
@@ -5758,7 +5772,8 @@ nl:[
 "In de lucht","Op de grond","Livegegevens","Hoogte","Grondsnelheid","Koers","Geschatte ETA (UTC)","Positie","Frequentie","Route","Opmerkingen",
 "VATSIM-gegevens nog niet gelezen: druk op “Kaart vernieuwen”.",
 "Er is geen sector-ATIS voor gebiedscontrole: de ATIS hoort bij de afzonderlijke luchthavens — tik op de toren of nadering van de luchthaven om hem te lezen.",
-"en","als ATC met roepteken","online.","Online","Instellingen openen","Instellingen sluiten","IVAO- en VATSIM-gegevens","Thema en taal","Open de instellingen en voer je VID en CID in","Welkom bij Flight","Voer je IVAO- en VATSIM-gegevens in om je uren meteen te zien. Ze blijven alleen op dit apparaat bewaard: vanaf de volgende keer dat je de app opent, vind je ze in het tandwiel ⚙ rechtsboven, zonder dat we er opnieuw naar vragen.","Opslaan en doorgaan","Voorlopig overslaan","Optioneel: hiermee worden je IVAO-uren live bijgewerkt en hij wordt alleen op dit apparaat bewaard."
+"en","als ATC met roepteken","online.","Online","Instellingen openen","Instellingen sluiten","IVAO- en VATSIM-gegevens","Thema en taal","Open de instellingen en voer je VID en CID in","Welkom bij Flight","Voer je IVAO- en VATSIM-gegevens in om je uren meteen te zien. Ze blijven alleen op dit apparaat bewaard: vanaf de volgende keer dat je de app opent, vind je ze in het tandwiel ⚙ rechtsboven, zonder dat we er opnieuw naar vragen.","Opslaan en doorgaan","Voorlopig overslaan","Optioneel: hiermee worden je IVAO-uren live bijgewerkt en hij wordt alleen op dit apparaat bewaard.",
+"hierboven en druk op “Opslaan en doorgaan”."
 ]
 };
 var PATTERN_I18N={
