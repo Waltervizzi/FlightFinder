@@ -37,6 +37,7 @@ function setupAutoUpdate(win) {
   }
   autoUpdater.setFeedURL({ provider: 'github', owner, repo });
   autoUpdater.autoDownload = false;
+  autoUpdater.disableDifferentialDownload = true;
 
   autoUpdater.on('update-available', async (info) => {
     const { response } = await dialog.showMessageBox(win, {
@@ -83,6 +84,15 @@ function setupAutoUpdate(win) {
   }
 
   autoUpdater.on('download-progress', (progress) => {
+    if (!progressWin || progressWin.isDestroyed()) {
+      dialog.showMessageBox(win, {
+        type: 'info',
+        title: 'Aggiornamento Flight Finder',
+        message: 'Scaricamento in corso',
+        detail: 'Attendi qualche minuto: quando lo scaricamento finisce ti chiederò di riavviare per installare l\'aggiornamento. Non chiudere l\'app.',
+        buttons: ['Ho capito'],
+      }).catch(() => {});
+    }
     showProgress(progress.percent || 0);
   });
 
@@ -98,9 +108,15 @@ function setupAutoUpdate(win) {
     if (response === 0) autoUpdater.quitAndInstall();
   });
 
-  autoUpdater.on('error', () => {
+  autoUpdater.on('error', (err) => {
     hideProgress();
-    /* silenzioso: si riprova al prossimo controllo */
+    dialog.showMessageBox(win, {
+      type: 'warning',
+      title: 'Aggiornamento Flight Finder',
+      message: 'Aggiornamento non riuscito',
+      detail: 'Lo scaricamento non è andato a buon fine. Controlla la connessione e riprova chiudendo e riaprendo Flight Finder, oppure scarica l\'installer dalla pagina GitHub.',
+      buttons: ['Ho capito'],
+    }).catch(() => {});
   });
 
   autoUpdater.checkForUpdates().catch(() => {});
