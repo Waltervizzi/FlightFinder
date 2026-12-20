@@ -44,7 +44,7 @@ function setupAutoUpdate(win) {
       buttons: ['Scarica', 'Più tardi'],
       defaultId: 0,
       title: 'Aggiornamento disponibile',
-      message: `È disponibile la versione ${info.version} di Ore IVAO e VATSIM. Scaricarla ora?`,
+      message: `È disponibile la versione ${info.version} di Find A Flight. Scaricarla ora?`,
     });
     if (response === 0) autoUpdater.downloadUpdate().catch(() => {});
   });
@@ -86,7 +86,7 @@ if (!gotLock) {
       height: 900,
       minWidth: 900,
       minHeight: 650,
-      title: 'Ore IVAO e VATSIM',
+      title: 'Find A Flight',
       autoHideMenuBar: true,
       webPreferences: {
         nodeIntegration: false,
