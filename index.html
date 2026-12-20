@@ -86,18 +86,23 @@
   .route{display:flex;align-items:center;gap:10px;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
   .topbar .route{flex:1 1 230px}
   .route .dots{flex:0 1 90px;border-top:2px dashed var(--line);position:relative}
-  .theme-picker{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .gear-btn{position:relative;flex:none;width:3rem;height:3rem;padding:0;border-radius:50%;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow);color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
+  .gear-btn svg{width:1.55rem;height:1.55rem;transition:transform .35s ease}
+  .gear-btn:hover{color:var(--ink)}
+  .gear-btn:hover svg{transform:rotate(40deg)}
+  .gear-dot{display:none;position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--vatsim);border:2px solid var(--surface)}
+  .gear-btn.needs-setup .gear-dot{display:block;animation:gear-pulse 1.8s ease-in-out infinite}
+  @keyframes gear-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+  .theme-picker{display:flex;align-items:center;gap:10px}
   .theme-caption{font-weight:700;color:var(--muted);font-size:.92rem}
   .theme-switch{display:inline-flex;gap:4px;padding:4px;border:1.5px solid var(--line);border-radius:99px;background:var(--surface);box-shadow:var(--shadow)}
   .theme-switch button{border:0;background:transparent;color:var(--muted);border-radius:99px;padding:8px 16px;font-size:.95rem;display:inline-flex;align-items:center;gap:7px;min-height:2.5rem}
   .theme-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
   .theme-switch svg{width:17px;height:17px;flex:none}
-  .top-controls{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-left:auto}
   .lang-picker{display:flex;align-items:center;gap:10px}
   .lang-caption{font-weight:700;color:var(--muted);font-size:.92rem}
   .lang-select{font:inherit;font-weight:700;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:99px;box-shadow:var(--shadow);padding:8px 36px 8px 16px;min-height:2.75rem;cursor:pointer;transition:background-color .25s ease,color .25s ease,border-color .25s ease}
   @media (max-width:560px){
-    .top-controls{margin-left:0}
     .theme-switch button{padding:8px 12px}
     .lang-select{padding:8px 32px 8px 12px}
   }
@@ -105,15 +110,40 @@
   h1 .a{color:var(--ivao)} h1 .b{color:var(--vatsim)}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   form.search{padding:20px;margin-bottom:18px}
-  details.settings{margin-top:18px;overflow:hidden}
-  details.settings>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 20px}
-  details.settings>summary::-webkit-details-marker{display:none}
-  .settings-title{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
-  .settings-hint{color:var(--muted);font-size:.92rem;font-family:"IBM Plex Mono",monospace}
-  .settings-chev{margin-left:auto;font-size:1.3rem;line-height:1;color:var(--muted);transition:transform .25s ease}
-  details.settings[open ] .settings-chev{transform:rotate(180deg)}
-  details.settings form.search{padding:20px;margin:0;border-top:1px dashed var(--line)}
-  details.settings .statusline{margin:14px 2px 0}
+  .settings-overlay{position:fixed;inset:0;z-index:9000;background:rgba(4,8,20,.55);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+  .settings-overlay.open{opacity:1;visibility:visible;transition:opacity .28s ease}
+  .settings-drawer{position:fixed;top:0;right:0;z-index:9001;width:min(450px,100vw);height:100dvh;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(4,8,20,.35);transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s,background-color .25s ease,color .25s ease}
+  .settings-drawer.open{transform:none;visibility:visible;transition:transform .3s ease,background-color .25s ease,color .25s ease}
+  body.settings-open{overflow:hidden}
+  .settings-head{display:flex;align-items:flex-start;gap:14px;padding:max(18px,env(safe-area-inset-top,0px)) 20px 14px;border-bottom:1px dashed var(--line)}
+  .settings-head>div{flex:1 1 auto;min-width:0}
+  .settings-title{font-size:1.45rem;font-weight:800;letter-spacing:-.01em;margin:0}
+  .settings-hint{color:var(--muted);font-size:.88rem;font-family:"IBM Plex Mono",monospace;margin:3px 0 0;overflow-wrap:anywhere}
+  .settings-close{flex:none;width:2.75rem;height:2.75rem;padding:0;border-radius:50%;font-size:1.05rem;line-height:1}
+  .settings-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px max(24px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .settings-sec{font-size:1.05rem;font-weight:800;margin:0 0 14px}
+  .settings-sec.prefs{margin-top:26px;padding-top:20px;border-top:1px dashed var(--line)}
+  .settings-drawer form.search{padding:0;margin:0}
+  .settings-drawer .fields{grid-template-columns:1fr}
+  .settings-drawer .statusline{margin:14px 2px 0}
+  .settings-drawer .theme-picker,.settings-drawer .lang-picker{justify-content:space-between;gap:14px;padding:12px 0}
+  .settings-drawer .theme-caption,.settings-drawer .lang-caption{font-size:1rem;color:var(--ink)}
+  .settings-drawer .theme-switch{flex:1 1 auto;max-width:250px}
+  .settings-drawer .theme-switch button{flex:1 1 0;justify-content:center}
+  .settings-drawer .lang-select{flex:1 1 auto;max-width:250px}
+  .welcome-overlay{position:fixed;inset:0;z-index:9100;background:rgba(4,8,20,.6);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+  .welcome-overlay.open{opacity:1;visibility:visible;transition:opacity .28s ease}
+  .welcome-card{width:min(520px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 70px rgba(4,8,20,.45);padding:26px 24px max(24px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));transform:translateY(14px) scale(.98);transition:transform .28s ease,background-color .25s ease,color .25s ease}
+  .welcome-overlay.open .welcome-card{transform:none}
+  .welcome-card h2{margin:0 0 8px;font-size:1.6rem;letter-spacing:-.01em}
+  .welcome-card h2 .a{color:var(--ivao)}
+  .welcome-text{color:var(--muted);margin:0 0 18px}
+  .welcome-card .fields{grid-template-columns:1fr}
+  .welcome-card .keybox{margin-top:14px}
+  .welcome-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .welcome-actions .primary{flex:1 1 200px}
+  .welcome-status{min-height:1.5em;margin:12px 2px 0;color:var(--muted);font-size:.95rem}
+  .welcome-status.err{color:var(--err);font-weight:600}
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
   label .hint{display:block;font-weight:500;color:var(--muted);font-size:.82rem;margin-top:2px}
@@ -160,6 +190,8 @@
   .total .foot div span{display:block;color:var(--panel-muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em}
   .total .foot div strong{font-family:"IBM Plex Mono",monospace;font-size:1.15rem}
   .total button{margin-top:16px;position:relative;z-index:1;background:transparent;color:var(--panel-ink);border-color:rgba(147,167,201,.5)}
+  .total button.setup-cta{display:inline-flex;align-items:center;gap:9px;background:var(--panel-ink);color:var(--panel);border-color:var(--panel-ink);font-size:1rem;padding:12px 22px}
+  .total button.setup-cta svg{width:19px;height:19px;flex:none}
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   .net{padding:20px;border-top:6px solid var(--line)}
@@ -402,7 +434,7 @@
     button.primary{width:100%}
     .actions button{flex:1 1 auto}
   }
-  @media (prefers-reduced-motion:reduce){ .splitbar div,.settings-chev,body,.card,button,input,textarea,select,.total,.theme-switch{transition:none} }
+  @media (prefers-reduced-motion:reduce){ .splitbar div,.settings-drawer,.settings-overlay,.welcome-overlay,.welcome-card,.gear-btn svg,body,.card,button,input,textarea,select,.total,.theme-switch{transition:none} .gear-btn.needs-setup .gear-dot{animation:none} }
 </style>
 </head>
 <body>
@@ -410,27 +442,7 @@
   <header class="intro">
     <div class="topbar">
       <div class="route"><span>IVAO</span><span class="dots" aria-hidden="true"></span><span>✈</span><span class="dots" aria-hidden="true"></span><span>VATSIM</span></div>
-      <div class="top-controls">
-        <div class="lang-picker">
-          <label class="lang-caption" id="langCaption" for="langSelect">Lingua</label>
-          <select class="lang-select" id="langSelect" aria-labelledby="langCaption">
-            <option value="it" lang="it">Italiano</option>
-            <option value="en" lang="en">English</option>
-            <option value="fr" lang="fr">Français</option>
-            <option value="de" lang="de">Deutsch</option>
-            <option value="es" lang="es">Español</option>
-            <option value="pt" lang="pt">Português</option>
-            <option value="nl" lang="nl">Nederlands</option>
-          </select>
-        </div>
-        <div class="theme-picker">
-          <span class="theme-caption" id="themeCaption">Tema</span>
-          <div class="theme-switch" role="group" aria-labelledby="themeCaption">
-            <button type="button" data-theme-choice="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Chiaro</button>
-            <button type="button" data-theme-choice="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Scuro</button>
-          </div>
-        </div>
-      </div>
+      <button type="button" class="gear-btn" id="gearBtn" aria-label="Apri le impostazioni" title="Impostazioni" aria-haspopup="dialog" aria-controls="impostazioni" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span class="gear-dot" aria-hidden="true"></span></button>
     </div>
     <h1>Flight <span class="a">Finder</span></h1>
   </header>
@@ -438,7 +450,7 @@
   <section class="total" aria-label="Totale ore">
     <div class="cap">Totale ore da pilota · IVAO + VATSIM</div>
     <div class="big" id="totalBig">— <small>h</small></div>
-    <p class="sub" id="totalSub">Per iniziare, inserisci il tuo VID IVAO e il tuo CID VATSIM nelle Impostazioni in fondo alla pagina.</p>
+    <p class="sub" id="totalSub">Per iniziare, inserisci il tuo VID IVAO e il tuo CID VATSIM nelle Impostazioni (ingranaggio ⚙ in alto a destra).</p>
     <div class="splitbar" aria-hidden="true">
       <div class="seg-ivao" id="segIvao" style="width:0%"></div>
       <div class="seg-vatsim" id="segVatsim" style="width:0%"></div>
@@ -452,6 +464,7 @@
       <div><span>Pilota + ATC</span><strong id="totalAll">—</strong></div>
       <div><span>Equivale a</span><strong id="totalDays">—</strong></div>
     </div>
+    <button type="button" class="setup-cta open-settings" id="setupBtn" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>Apri le impostazioni e inserisci VID e CID</span></button>
     <button type="button" id="copyBtn" hidden>Copia il riepilogo</button>
   </section>
 
@@ -619,7 +632,7 @@
     <article class="card net ivao" aria-label="Ore IVAO">
       <div class="net-head"><h2>IVAO</h2><span class="pill" id="ivaoPill">DA CONFIGURARE</span></div>
       <div class="hours" id="ivaoHours">— <small>h pilota</small></div>
-      <p class="hours-cap" id="ivaoCap">Inserisci il tuo VID e la tua API Key IVAO nelle Impostazioni in fondo alla pagina.</p>
+      <p class="hours-cap" id="ivaoCap">Inserisci il tuo VID e la tua API Key IVAO nelle Impostazioni (ingranaggio ⚙ in alto a destra).</p>
       <dl class="meta" id="ivaoMeta" hidden></dl>
       <div class="livebox" id="ivaoLive"></div>
       <p class="note" id="ivaoNote"></p>
@@ -646,7 +659,7 @@
     <article class="card net vatsim" aria-label="Ore VATSIM">
       <div class="net-head"><h2>VATSIM</h2><span class="pill" id="vatsimPill">DA CONFIGURARE</span></div>
       <div class="hours" id="vatsimHours">— <small>h pilota</small></div>
-      <p class="hours-cap" id="vatsimCap">Inserisci il tuo CID VATSIM nelle Impostazioni in fondo alla pagina.</p>
+      <p class="hours-cap" id="vatsimCap">Inserisci il tuo CID VATSIM nelle Impostazioni (ingranaggio ⚙ in alto a destra).</p>
       <dl class="meta" id="vatsimMeta" hidden></dl>
       <div class="livebox" id="vatsimLive"></div>
       <p class="note" id="vatsimNote"></p>
@@ -670,7 +683,7 @@
   <section class="card how">
     <h2>Come leggere i numeri</h2>
     <ul>
-      <li><strong>VID e CID sono due numeri diversi</strong>: ogni rete ti ha assegnato il suo. Se per caso coincidono, il pulsante “Stesso numero per entrambe” nelle Impostazioni in fondo te lo copia.</li>
+      <li><strong>VID e CID sono due numeri diversi</strong>: ogni rete ti ha assegnato il suo. Se per caso coincidono, il pulsante “Stesso numero per entrambe” nelle Impostazioni (ingranaggio ⚙) te lo copia.</li>
       <li><strong>IVAO aggiorna le ore una volta al giorno</strong> (alle 12:00 UTC, <a href="https://ua.ivao.aero/en/knowledge/membership/frequently-asked-questions" target="_blank" rel="noopener">fonte IVAO</a>): il volo di oggi può comparire domani.</li>
       <li>Il totale grande somma solo le <strong>ore da pilota</strong>; sotto trovi anche le ore ATC e la somma completa.</li>
       <li>Se sei connesso adesso, nelle schede vedi il callsign e da quanto sei online: quella sessione si aggiunge al totale quando la rete la registra.</li>
@@ -680,12 +693,17 @@
     </ul>
   </section>
 
-  <details class="card settings" id="impostazioni">
-    <summary>
-      <span class="settings-title">Impostazioni</span>
-      <span class="settings-hint" id="settingsHint">VID IVAO · CID VATSIM · API Key IVAO — tocca per aprire</span>
-      <span class="settings-chev" aria-hidden="true">▾</span>
-    </summary>
+  <div class="settings-overlay" id="settingsOverlay" aria-hidden="true"></div>
+  <aside class="settings-drawer" id="impostazioni" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true" inert>
+    <div class="settings-head">
+      <div>
+        <h2 class="settings-title" id="settingsTitle">Impostazioni</h2>
+        <p class="settings-hint" id="settingsHint">VID e CID da inserire · API Key IVAO mancante</p>
+      </div>
+      <button type="button" class="settings-close" id="settingsCloseBtn" aria-label="Chiudi le impostazioni">✕</button>
+    </div>
+    <div class="settings-body">
+      <h3 class="settings-sec">Dati IVAO e VATSIM</h3>
   <form class="search" id="searchForm" novalidate>
     <div class="fields">
       <div>
@@ -732,7 +750,62 @@
     <p class="privacy">VID, CID e API Key restano salvati solo su questo dispositivo, così alla prossima apertura le ore si caricano da sole; puoi cambiarli quando vuoi per controllare un altro profilo. Le ore VATSIM sono pubbliche; siccome VATSIM blocca la chiamata diretta dal browser, la lettura passa da relay pubblici con il solo CID, provandone più d’uno finché uno risponde. Se anche i relay non rispondono, nella scheda VATSIM puoi scrivere le ore a mano.</p>
   </form>
 
-  </details>
+      <h3 class="settings-sec prefs">Tema e lingua</h3>
+      <div class="theme-picker">
+        <span class="theme-caption" id="themeCaption">Tema</span>
+        <div class="theme-switch" role="group" aria-labelledby="themeCaption">
+          <button type="button" data-theme-choice="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Chiaro</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Scuro</button>
+        </div>
+      </div>
+      <div class="lang-picker">
+        <label class="lang-caption" id="langCaption" for="langSelect">Lingua</label>
+        <select class="lang-select" id="langSelect" aria-labelledby="langCaption">
+          <option value="it" lang="it">Italiano</option>
+          <option value="en" lang="en">English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="es" lang="es">Español</option>
+          <option value="pt" lang="pt">Português</option>
+          <option value="nl" lang="nl">Nederlands</option>
+        </select>
+      </div>
+    </div>
+  </aside>
+
+  <div class="welcome-overlay" id="welcomeOverlay" aria-hidden="true">
+    <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeText">
+      <h2 id="welcomeTitle">Benvenuto in Flight <span class="a">Finder</span></h2>
+      <p class="welcome-text" id="welcomeText">Inserisci i tuoi dati IVAO e VATSIM per vedere subito le tue ore. Restano salvati solo su questo dispositivo: dalla prossima apertura li trovi nell’ingranaggio ⚙ in alto a destra, senza chiederteli di nuovo.</p>
+      <form id="welcomeForm" novalidate>
+        <div class="fields">
+          <div>
+            <label for="welcomeVid">VID IVAO
+              <span class="hint">Il numero con cui accedi a IVAO, es. 123456</span>
+            </label>
+            <input id="welcomeVid" type="text" inputmode="numeric" autocomplete="off" placeholder="Es. 123456" maxlength="10">
+          </div>
+          <div>
+            <label for="welcomeCid">CID VATSIM
+              <span class="hint">Il numero con cui accedi a VATSIM, es. 1234567. Le ore VATSIM sono pubbliche: siccome VATSIM blocca la chiamata diretta dal browser, la lettura passa da relay pubblici con il solo CID.</span>
+            </label>
+            <input id="welcomeCid" type="text" inputmode="numeric" autocomplete="off" placeholder="Es. 1234567" maxlength="10">
+          </div>
+        </div>
+        <section class="keybox" aria-label="API Key IVAO">
+          <label for="welcomeKey">🔑 API Key IVAO
+            <span class="hint">Facoltativa: serve per aggiornare le ore IVAO dal vivo e viene salvata solo su questo dispositivo.</span>
+          </label>
+          <input id="welcomeKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Incolla qui la tua API Key IVAO">
+        </section>
+        <p class="welcome-status" id="welcomeStatus" aria-live="polite"></p>
+        <div class="welcome-actions">
+          <button type="submit" class="primary" id="welcomeSaveBtn">Salva e continua</button>
+          <button type="button" id="welcomeSkipBtn">Salta per ora</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer>
     Dati: <a href="https://api.vatsim.net/" target="_blank" rel="noopener">API VATSIM</a> ·
@@ -947,15 +1020,142 @@
     });
   }
 
-  /* Impostazioni in fondo, chiuse: si aprono toccando la riga "Impostazioni"
-     oppure dai collegamenti che rimandano lì. */
-  function openSettings(){
+  /* Impostazioni nell'ingranaggio in alto a destra: pannello laterale con
+     VID IVAO, CID VATSIM, API Key IVAO, tema chiaro/scuro e lingua, così la
+     home resta pulita. Si chiude con la ✕, toccando fuori o con Esc. */
+  var settingsReturnFocus = null;
+  function settingsIsOpen(){
     var box = $("impostazioni");
-    if(box) box.open = true;
+    return !!(box && box.classList.contains("open"));
   }
+  function openSettings(){
+    var box = $("impostazioni"), overlay = $("settingsOverlay"), gear = $("gearBtn");
+    if(!box || settingsIsOpen()) return;
+    settingsReturnFocus = document.activeElement;
+    box.removeAttribute("inert");
+    box.removeAttribute("aria-hidden");
+    box.classList.add("open");
+    if(overlay) overlay.classList.add("open");
+    document.body.classList.add("settings-open");
+    if(gear) gear.setAttribute("aria-expanded", "true");
+    setTimeout(function(){
+      var target = !$("ivaoVid").value.trim() ? $("ivaoVid") : $("settingsCloseBtn");
+      if(target) target.focus();
+    }, 60);
+  }
+  function closeSettings(returnFocus){
+    var box = $("impostazioni"), overlay = $("settingsOverlay"), gear = $("gearBtn");
+    if(!box || !settingsIsOpen()) return;
+    box.classList.remove("open");
+    if(overlay) overlay.classList.remove("open");
+    document.body.classList.remove("settings-open");
+    if(gear) gear.setAttribute("aria-expanded", "false");
+    if(returnFocus !== false){
+      var back = (settingsReturnFocus && settingsReturnFocus !== document.body) ? settingsReturnFocus : gear;
+      if(back && back.focus) back.focus();
+    }
+    box.setAttribute("inert", "");
+    box.setAttribute("aria-hidden", "true");
+  }
+  function trapTab(container, ev){
+    var focusables = Array.prototype.slice.call(container.querySelectorAll(
+      'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])'
+    )).filter(function(el){ return el.offsetParent !== null || el === document.activeElement; });
+    if(!focusables.length) return;
+    var first = focusables[0], last = focusables[focusables.length - 1];
+    if(ev.shiftKey && document.activeElement === first){ ev.preventDefault(); last.focus(); }
+    else if(!ev.shiftKey && document.activeElement === last){ ev.preventDefault(); first.focus(); }
+  }
+  $("gearBtn").addEventListener("click", openSettings);
+  $("settingsCloseBtn").addEventListener("click", function(){ closeSettings(true); });
+  $("settingsOverlay").addEventListener("click", function(){ closeSettings(true); });
   document.addEventListener("click", function(ev){
     var link = ev.target.closest ? ev.target.closest(".open-settings") : null;
     if(link) openSettings();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(welcomeIsOpen()){
+      if(ev.key === "Escape") dismissWelcome();
+      else if(ev.key === "Tab") trapTab($("welcomeOverlay"), ev);
+      return;
+    }
+    if(!settingsIsOpen()) return;
+    if(ev.key === "Escape") closeSettings(true);
+    else if(ev.key === "Tab") trapTab($("impostazioni"), ev);
+  });
+
+  /* Primo avvio: se su questo dispositivo non c'è ancora nessun dato
+     (VID, CID e API Key vuoti) e il popup non è mai stato mostrato, chiedo
+     i dati una volta sola. Salvando o saltando, il popup non ricompare:
+     dalla seconda apertura i dati stanno solo nell'ingranaggio. */
+  var WELCOME_STORE = "ore-ivao-vatsim-condivisa:welcome-done";
+  function welcomeDone(){
+    try { return window.localStorage.getItem(WELCOME_STORE) === "1"; } catch(e){ return false; }
+  }
+  function markWelcomeDone(){
+    try { window.localStorage.setItem(WELCOME_STORE, "1"); } catch(e){}
+  }
+  function welcomeIsOpen(){
+    var overlay = $("welcomeOverlay");
+    return !!(overlay && overlay.classList.contains("open"));
+  }
+  function closeWelcome(){
+    var overlay = $("welcomeOverlay");
+    if(!overlay || !welcomeIsOpen()) return;
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("settings-open");
+  }
+  function dismissWelcome(){
+    markWelcomeDone();
+    closeWelcome();
+    var gear = $("gearBtn");
+    if(gear) gear.focus();
+  }
+  function maybeShowWelcome(){
+    var hasData = !!($("ivaoVid").value.trim() || $("vatsimCid").value.trim() || cleanKey($("ivaoKey").value));
+    if(hasData){ markWelcomeDone(); return; }
+    if(welcomeDone()) return;
+    var overlay = $("welcomeOverlay");
+    if(!overlay) return;
+    overlay.removeAttribute("aria-hidden");
+    overlay.classList.add("open");
+    document.body.classList.add("settings-open");
+    setTimeout(function(){ $("welcomeVid").focus(); }, 80);
+  }
+  $("welcomeSkipBtn").addEventListener("click", dismissWelcome);
+  $("welcomeOverlay").addEventListener("click", function(ev){
+    if(ev.target === this) dismissWelcome();
+  });
+  $("welcomeForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var vid = $("welcomeVid").value.replace(/\D/g, "");
+    var cid = $("welcomeCid").value.replace(/\D/g, "");
+    var key = cleanKey($("welcomeKey").value);
+    var status = $("welcomeStatus");
+    if(!vid && !cid){
+      status.textContent = "Inserisci almeno un numero: il VID IVAO, il CID VATSIM, o entrambi.";
+      status.className = "welcome-status err";
+      $("welcomeVid").focus();
+      return;
+    }
+    if((vid && vid.length < 3) || (cid && cid.length < 3)){
+      status.textContent = "I numeri sembrano troppo corti: controlla VID e CID.";
+      status.className = "welcome-status err";
+      return;
+    }
+    $("ivaoVid").value = vid;
+    $("vatsimCid").value = cid;
+    $("ivaoVid").dispatchEvent(new Event("input", {bubbles:true}));
+    $("vatsimCid").dispatchEvent(new Event("input", {bubbles:true}));
+    if(key){
+      $("ivaoKey").value = key;
+      $("ivaoKey").dispatchEvent(new Event("input", {bubbles:true}));
+    }
+    markWelcomeDone();
+    closeWelcome();
+    refreshSettingsHint();
+    $("searchForm").dispatchEvent(new Event("submit", {cancelable:true}));
   });
   function refreshSettingsHint(){
     var vid = $("ivaoVid").value.trim(), cid = $("vatsimCid").value.trim();
@@ -964,10 +1164,13 @@
     if(cid) parts.push("CID " + cid);
     if(!vid && !cid) parts.push("VID e CID da inserire");
     parts.push(cleanKey($("ivaoKey").value) ? "API Key IVAO salvata ✓" : "API Key IVAO mancante");
-    $("settingsHint").textContent = parts.join(" · ") +
-      ($("impostazioni").open ? " — tocca per chiudere" : " — tocca per aprire");
+    $("settingsHint").textContent = parts.join(" · ");
+    var noIds = !vid && !cid;
+    var gear = $("gearBtn");
+    if(gear) gear.classList.toggle("needs-setup", noIds);
+    var setupBtn = $("setupBtn");
+    if(setupBtn) setupBtn.hidden = !noIds;
   }
-  $("impostazioni").addEventListener("toggle", refreshSettingsHint);
 
   function renderTotals(){
     var ip = state.ivao.pilot, vp = state.vatsim.pilot;
@@ -998,7 +1201,7 @@
       $("copyBtn").hidden = false;
     } else {
       $("totalBig").innerHTML = "— <small>h</small>";
-      $("totalSub").textContent = "Per iniziare, inserisci il tuo VID IVAO e il tuo CID VATSIM nelle Impostazioni in fondo alla pagina.";
+      $("totalSub").textContent = "Per iniziare, inserisci il tuo VID IVAO e il tuo CID VATSIM nelle Impostazioni (ingranaggio ⚙ in alto a destra).";
       $("segIvao").style.width = "0%"; $("segVatsim").style.width = "0%";
       $("totalDays").textContent = "—";
       $("copyBtn").hidden = true;
@@ -1282,7 +1485,6 @@
   });
   $("ivaoKeyBtn").addEventListener("click", function(){
     openSettings();
-    $("impostazioni").scrollIntoView({behavior:"smooth", block:"start"});
     setTimeout(function(){ $("ivaoKey").focus(); }, 350);
   });
 
@@ -1518,6 +1720,7 @@
       setStatus("I numeri sembrano troppo corti: controlla VID e CID.", true);
       return;
     }
+    closeSettings(true);
     var btn = $("searchBtn");
     btn.disabled = true; btn.textContent = "Cerco le ore…";
     setStatus("Sto interrogando " + [vid?"IVAO":null, cid?"VATSIM":null].filter(Boolean).join(" e ") + "…");
@@ -1530,10 +1733,10 @@
       btn.disabled = false; btn.textContent = "Cerca le ore";
       var ok = results.filter(Boolean).length;
       if(ok === results.length && ok>0) setStatus("Fatto: ore aggiornate da entrambe le reti.");
-      else if(ok>0 && vid && !key) setStatus("Nel totale in alto ci sono già le ultime ore IVAO salvate su questo dispositivo. Per aggiornarle dal vivo apri le Impostazioni in fondo alla pagina, incolla la tua API Key e premi di nuovo “Cerca le ore”.");
+      else if(ok>0 && vid && !key) setStatus("Nel totale in alto ci sono già le ultime ore IVAO salvate su questo dispositivo. Per aggiornarle dal vivo apri le Impostazioni (ingranaggio ⚙ in alto a destra), incolla la tua API Key e premi di nuovo “Cerca le ore”.");
       else if(ok>0) setStatus("Fatto in parte: una rete ha risposto, l’altra no. Dettagli nelle schede IVAO e VATSIM.");
       else setStatus(vid && !key && !cid
-        ? "Per aggiornare le ore IVAO dal vivo apri le Impostazioni in fondo alla pagina e incolla la tua API Key, oppure scrivi le ore a mano nella scheda IVAO."
+        ? "Per aggiornare le ore IVAO dal vivo apri le Impostazioni (ingranaggio ⚙ in alto a destra) e incolla la tua API Key, oppure scrivi le ore a mano nella scheda IVAO."
         : "Nessuna rete ha restituito le ore: controlla i numeri e riprova.", !(vid && !key && !cid));
       renderTotals();
     }).catch(function(){
@@ -2771,6 +2974,7 @@
   } catch(e){
     setStatus("Il caricamento automatico delle ore si è interrotto: apri le Impostazioni e premi “Cerca le ore”.", true);
   }
+  maybeShowWelcome();
   try {
     // Tratta di esempio già impostata (LIRF → EHAM): mostra subito i controlli.
     checkRoute(false);
@@ -4160,7 +4364,7 @@ setTimeout(function(){
 }, 45000);
 </script>
 <script>
-/* Selettore tema chiaro/scuro in alto: applica subito, salva la scelta su
+/* Selettore tema chiaro/scuro nelle Impostazioni (ingranaggio): applica subito, salva la scelta su
    questo dispositivo e la ripristina alla riapertura (lo script in testa
    alla pagina imposta già il tema giusto prima del primo disegno). Se non
    hai mai scelto, segue i cambi di tema del sistema. */
@@ -4221,7 +4425,7 @@ setTimeout(function(){
   "Scuro": "Dark",
   "Totale ore": "Total hours",
   "Totale ore da pilota · IVAO + VATSIM": "Total pilot hours · IVAO + VATSIM",
-  "Per iniziare, inserisci il tuo VID IVAO e il tuo CID VATSIM nelle Impostazioni in fondo alla pagina.": "To get started, enter your IVAO VID and your VATSIM CID in the Settings at the bottom of the page.",
+  "Per iniziare, inserisci il tuo VID IVAO e il tuo CID VATSIM nelle Impostazioni (ingranaggio ⚙ in alto a destra).": "To get started, enter your IVAO VID and your VATSIM CID in the Settings (⚙ gear at the top right).",
   "Ore ATC totali": "Total ATC hours",
   "Pilota + ATC": "Pilot + ATC",
   "Equivale a": "That's",
@@ -4322,21 +4526,21 @@ setTimeout(function(){
   "Ore VATSIM": "VATSIM hours",
   "DA CONFIGURARE": "NOT SET UP",
   "h pilota": "pilot h",
-  "Inserisci il tuo VID e la tua API Key IVAO nelle Impostazioni in fondo alla pagina.": "Enter your VID and your IVAO API Key in the Settings at the bottom of the page.",
+  "Inserisci il tuo VID e la tua API Key IVAO nelle Impostazioni (ingranaggio ⚙ in alto a destra).": "Enter your VID and your IVAO API Key in the Settings (⚙ gear at the top right).",
   "Riprova a caricare le ore IVAO": "Try loading the IVAO hours again",
   "Inserisci l’API Key IVAO": "Enter the IVAO API Key",
   "Ore IVAO a mano.": "IVAO hours by hand.",
   "Leggile dal tuo profilo IVAO e scrivile qui: il totale in alto si aggiorna subito.": "Read them from your IVAO profile and type them here: the total at the top updates straight away.",
   "Ore pilota IVAO": "IVAO pilot hours",
   "Ore ATC IVAO": "IVAO ATC hours",
-  "Inserisci il tuo CID VATSIM nelle Impostazioni in fondo alla pagina.": "Enter your VATSIM CID in the Settings at the bottom of the page.",
+  "Inserisci il tuo CID VATSIM nelle Impostazioni (ingranaggio ⚙ in alto a destra).": "Enter your VATSIM CID in the Settings (⚙ gear at the top right).",
   "Ore VATSIM a mano.": "VATSIM hours by hand.",
   "Se la lettura automatica non riesce, leggile dal profilo ufficiale e scrivile qui: il totale in alto si aggiorna subito.": "If the automatic reading fails, read them from the official profile and type them here: the total at the top updates straight away.",
   "Ore pilota VATSIM": "VATSIM pilot hours",
   "Ore ATC VATSIM": "VATSIM ATC hours",
   "Come leggere i numeri": "How to read the numbers",
   "VID e CID sono due numeri diversi": "VID and CID are two different numbers",
-  ": ogni rete ti ha assegnato il suo. Se per caso coincidono, il pulsante “Stesso numero per entrambe” nelle Impostazioni in fondo te lo copia.": ": each network assigned you its own. If they happen to match, the “Same number for both” button in the Settings at the bottom copies it for you.",
+  ": ogni rete ti ha assegnato il suo. Se per caso coincidono, il pulsante “Stesso numero per entrambe” nelle Impostazioni (ingranaggio ⚙) te lo copia.": ": each network assigned you its own. If they happen to match, the “Same number for both” button in the Settings (⚙ gear) copies it for you.",
   "IVAO aggiorna le ore una volta al giorno": "IVAO updates hours once a day",
   "(alle 12:00 UTC,": "(at 12:00 UTC,",
   "fonte IVAO": "IVAO source",
@@ -4426,9 +4630,9 @@ setTimeout(function(){
   "I numeri sembrano troppo corti: controlla VID e CID.": "The numbers look too short: check VID and CID.",
   "Cerco le ore…": "Searching hours…",
   "Fatto: ore aggiornate da entrambe le reti.": "Done: hours updated from both networks.",
-  "Nel totale in alto ci sono già le ultime ore IVAO salvate su questo dispositivo. Per aggiornarle dal vivo apri le Impostazioni in fondo alla pagina, incolla la tua API Key e premi di nuovo “Cerca le ore”.": "The total at the top already includes the latest IVAO hours saved on this device. To update them live, open the Settings at the bottom of the page, paste your API Key and press “Search hours” again.",
+  "Nel totale in alto ci sono già le ultime ore IVAO salvate su questo dispositivo. Per aggiornarle dal vivo apri le Impostazioni (ingranaggio ⚙ in alto a destra), incolla la tua API Key e premi di nuovo “Cerca le ore”.": "The total at the top already includes the latest IVAO hours saved on this device. To update them live, open the Settings (⚙ gear at the top right), paste your API Key and press “Search hours” again.",
   "Fatto in parte: una rete ha risposto, l’altra no. Dettagli nelle schede IVAO e VATSIM.": "Partly done: one network answered, the other didn't. Details in the IVAO and VATSIM cards.",
-  "Per aggiornare le ore IVAO dal vivo apri le Impostazioni in fondo alla pagina e incolla la tua API Key, oppure scrivi le ore a mano nella scheda IVAO.": "To update the IVAO hours live, open the Settings at the bottom of the page and paste your API Key, or type your hours by hand in the IVAO card.",
+  "Per aggiornare le ore IVAO dal vivo apri le Impostazioni (ingranaggio ⚙ in alto a destra) e incolla la tua API Key, oppure scrivi le ore a mano nella scheda IVAO.": "To update the IVAO hours live, open the Settings (⚙ gear at the top right) and paste your API Key, or type your hours by hand in the IVAO card.",
   "Nessuna rete ha restituito le ore: controlla i numeri e riprova.": "Neither network returned the hours: check the numbers and try again.",
   "Qualcosa è andato storto durante la ricerca: i dettagli sono nelle schede IVAO e VATSIM, riprova tra poco.": "Something went wrong during the search: the details are in the IVAO and VATSIM cards, try again shortly.",
   "Il caricamento automatico delle ore si è interrotto: apri le Impostazioni e premi “Cerca le ore”.": "The automatic loading of the hours was interrupted: open the Settings and press “Search hours”.",
@@ -4547,7 +4751,17 @@ setTimeout(function(){
   "e": "and",
   "come ATC con callsign": "as ATC with callsign",
   "online.": "online.",
-  "Online": "Online"
+  "Online": "Online",
+  "Apri le impostazioni": "Open settings",
+  "Chiudi le impostazioni": "Close settings",
+  "Dati IVAO e VATSIM": "IVAO and VATSIM details",
+  "Tema e lingua": "Theme and language",
+  "Apri le impostazioni e inserisci VID e CID": "Open settings and enter your VID and CID",
+  "Benvenuto in Flight": "Welcome to Flight",
+  "Inserisci i tuoi dati IVAO e VATSIM per vedere subito le tue ore. Restano salvati solo su questo dispositivo: dalla prossima apertura li trovi nell’ingranaggio ⚙ in alto a destra, senza chiederteli di nuovo.": "Enter your IVAO and VATSIM details to see your hours right away. They stay saved only on this device: from the next time you open the app you'll find them in the ⚙ gear at the top right, without being asked again.",
+  "Salva e continua": "Save and continue",
+  "Salta per ora": "Skip for now",
+  "Facoltativa: serve per aggiornare le ore IVAO dal vivo e viene salvata solo su questo dispositivo.": "Optional: it's used to update your IVAO hours live and is saved only on this device."
 };
 
   /* Frasi composte con dati variabili (numeri, callsign, codici ICAO,
@@ -4798,7 +5012,7 @@ setTimeout(function(){
 var EXACT_I18N={
 fr:[
 "Thème","Clair","Sombre","Total des heures","Total des heures de pilote · IVAO + VATSIM",
-"Pour commencer, saisissez votre VID IVAO et votre CID VATSIM dans les Paramètres en bas de la page.",
+"Pour commencer, saisissez votre VID IVAO et votre CID VATSIM dans les Paramètres (engrenage ⚙ en haut à droite).",
 "Total des heures ATC","Pilote + ATC","Soit","Copier le résumé","Cartes en direct des deux réseaux","Cartes en direct","Carte en direct",
 "Choisir la carte","VATSIM · Carte en direct","Carte officielle",
 "intégrée ci-dessous : trafic, contrôleurs et secteurs en temps réel. Si elle reste vide, appuyez sur « Recharger la carte » ou ouvrez-la en plein écran.",
@@ -4845,12 +5059,12 @@ fr:[
 "Cartes en direct ci-dessus, juste sous le total des heures",
 ": IVAO WebEye intégré et carte VATSIM intégrée avec les secteurs dessinés, plus le bouton pour ouvrir VATSIM Radar en plein écran. Là où il n’y a pas de contrôleur, on utilise UNICOM 122.800.",
 "Heures IVAO","Heures VATSIM","NON CONFIGURÉ","h pilote",
-"Saisissez votre VID et votre clé API IVAO dans les Paramètres en bas de la page.","Réessayer de charger les heures IVAO",
+"Saisissez votre VID et votre clé API IVAO dans les Paramètres (engrenage ⚙ en haut à droite).","Réessayer de charger les heures IVAO",
 "Saisir la clé API IVAO","Heures IVAO manuelles.","Lisez-les sur votre profil IVAO et saisissez-les ici : le total en haut se met à jour immédiatement.",
-"Heures de pilote IVAO","Heures ATC IVAO","Saisissez votre CID VATSIM dans les Paramètres en bas de la page.",
+"Heures de pilote IVAO","Heures ATC IVAO","Saisissez votre CID VATSIM dans les Paramètres (engrenage ⚙ en haut à droite).",
 "Heures VATSIM manuelles.","Si la lecture automatique échoue, lisez-les sur le profil officiel et saisissez-les ici : le total en haut se met à jour immédiatement.",
 "Heures de pilote VATSIM","Heures ATC VATSIM","Comment lire les chiffres","VID et CID sont deux numéros différents",
-": chaque réseau vous a attribué le sien. S’ils coïncident par hasard, le bouton « Même numéro pour les deux » dans les Paramètres en bas le copie pour vous.",
+": chaque réseau vous a attribué le sien. S’ils coïncident par hasard, le bouton « Même numéro pour les deux » dans les Paramètres (engrenage ⚙) le copie pour vous.",
 "IVAO met à jour les heures une fois par jour","(à 12:00 UTC,","source IVAO",") : le vol d’aujourd’hui peut apparaître demain.",
 "Le grand total additionne uniquement les","heures de pilote","; ci-dessous, vous trouverez aussi les heures ATC et le total général.",
 "Si vous êtes connecté maintenant, les fiches affichent l’indicatif et votre temps en ligne : cette session s’ajoute au total une fois enregistrée par le réseau.",
@@ -4894,9 +5108,9 @@ fr:[
 "Saisissez d’abord l’un des deux numéros, puis je le copierai dans l’autre champ.","Numéro copié. Appuyez sur « Rechercher les heures ».",
 "Résumé copié : collez-le où vous voulez.","Saisissez au moins un numéro : le VID IVAO, le CID VATSIM, ou les deux.",
 "Les numéros semblent trop courts : vérifiez VID et CID.","Recherche des heures…","Terminé : heures mises à jour depuis les deux réseaux.",
-"Le total en haut inclut déjà les dernières heures IVAO enregistrées sur cet appareil. Pour les mettre à jour en direct, ouvrez les Paramètres en bas de la page, collez votre clé API et appuyez à nouveau sur « Rechercher les heures ».",
+"Le total en haut inclut déjà les dernières heures IVAO enregistrées sur cet appareil. Pour les mettre à jour en direct, ouvrez les Paramètres (engrenage ⚙ en haut à droite), collez votre clé API et appuyez à nouveau sur « Rechercher les heures ».",
 "Partiellement terminé : un réseau a répondu, l’autre non. Détails dans les fiches IVAO et VATSIM.",
-"Pour mettre à jour les heures IVAO en direct, ouvrez les Paramètres en bas de la page et collez votre clé API, ou saisissez les heures manuellement dans la fiche IVAO.",
+"Pour mettre à jour les heures IVAO en direct, ouvrez les Paramètres (engrenage ⚙ en haut à droite) et collez votre clé API, ou saisissez les heures manuellement dans la fiche IVAO.",
 "Aucun réseau n’a renvoyé les heures : vérifiez les numéros et réessayez.",
 "Quelque chose s’est mal passé pendant la recherche : les détails sont dans les fiches IVAO et VATSIM, réessayez bientôt.",
 "Le chargement automatique des heures a été interrompu : ouvrez les Paramètres et appuyez sur « Rechercher les heures ».",
@@ -4944,11 +5158,11 @@ fr:[
 "En vol","Au sol","Données en direct","Altitude","Vitesse sol","Cap","ETA estimée (UTC)","Position","Fréquence","Route","Remarques",
 "Données VATSIM pas encore lues : appuyez sur « Actualiser la carte ».",
 "Il n’y a pas d’ATIS de secteur pour le contrôle régional : l’ATIS appartient aux aéroports individuels — touchez la tour ou l’approche de l’aéroport pour le lire.",
-"et","comme ATC avec l’indicatif","en ligne.","En ligne"
+"et","comme ATC avec l’indicatif","en ligne.","En ligne","Ouvrir les paramètres","Fermer les paramètres","Données IVAO et VATSIM","Thème et langue","Ouvrez les paramètres et saisissez votre VID et votre CID","Bienvenue dans Flight","Saisissez vos données IVAO et VATSIM pour voir vos heures tout de suite. Elles restent enregistrées uniquement sur cet appareil : à la prochaine ouverture, vous les trouverez dans l’engrenage ⚙ en haut à droite, sans qu’on vous les redemande.","Enregistrer et continuer","Passer pour l’instant","Facultative : elle sert à mettre à jour vos heures IVAO en direct et n’est enregistrée que sur cet appareil."
 ],
 de:[
 "Design","Hell","Dunkel","Gesamtstunden","Gesamte Pilotenstunden · IVAO + VATSIM",
-"Gib zum Start deine IVAO-VID und deine VATSIM-CID in den Einstellungen unten auf der Seite ein.",
+"Gib zum Start deine IVAO-VID und deine VATSIM-CID in den Einstellungen (Zahnrad ⚙ oben rechts) ein.",
 "Gesamte ATC-Stunden","Pilot + ATC","Das sind","Zusammenfassung kopieren","Live-Karten der beiden Netzwerke","Live-Karten","Live-Karte",
 "Karte wählen","VATSIM · Live-Karte","Offizielle",
 "unten eingebettet: Verkehr, Lotsen und Sektoren in Echtzeit. Bleibt sie leer, drücke „Karte neu laden“ oder öffne sie im Vollbild.",
@@ -4995,12 +5209,12 @@ de:[
 "Live-Karten oben, direkt unter den Gesamtstunden",
 ": eingebettetes IVAO WebEye und integrierte VATSIM-Karte mit eingezeichneten Sektoren, plus Schaltfläche zum Öffnen von VATSIM Radar im Vollbild. Wo es keinen Lotsen gibt, nutzt du UNICOM 122.800.",
 "IVAO-Stunden","VATSIM-Stunden","NICHT EINGERICHTET","Piloten-h",
-"Gib deine VID und deinen IVAO-API-Schlüssel in den Einstellungen unten auf der Seite ein.","IVAO-Stunden erneut laden",
+"Gib deine VID und deinen IVAO-API-Schlüssel in den Einstellungen (Zahnrad ⚙ oben rechts) ein.","IVAO-Stunden erneut laden",
 "IVAO-API-Schlüssel eingeben","IVAO-Stunden von Hand.","Lies sie aus deinem IVAO-Profil und gib sie hier ein: Die Summe oben aktualisiert sich sofort.",
-"IVAO-Pilotenstunden","IVAO-ATC-Stunden","Gib deine VATSIM-CID in den Einstellungen unten auf der Seite ein.",
+"IVAO-Pilotenstunden","IVAO-ATC-Stunden","Gib deine VATSIM-CID in den Einstellungen (Zahnrad ⚙ oben rechts) ein.",
 "VATSIM-Stunden von Hand.","Schlägt das automatische Lesen fehl, lies sie aus dem offiziellen Profil und gib sie hier ein: Die Summe oben aktualisiert sich sofort.",
 "VATSIM-Pilotenstunden","VATSIM-ATC-Stunden","So liest du die Zahlen","VID und CID sind zwei verschiedene Nummern",
-": Jedes Netzwerk hat dir seine eigene zugewiesen. Stimmen sie zufällig überein, kopiert die Schaltfläche „Gleiche Nummer für beide“ in den Einstellungen unten sie für dich.",
+": Jedes Netzwerk hat dir seine eigene zugewiesen. Stimmen sie zufällig überein, kopiert die Schaltfläche „Gleiche Nummer für beide“ in den Einstellungen (Zahnrad ⚙) sie für dich.",
 "IVAO aktualisiert die Stunden einmal am Tag","(um 12:00 UTC,","IVAO-Quelle","): Der Flug von heute kann morgen erscheinen.",
 "Die große Summe addiert nur die","Pilotenstunden","; unten findest du auch die ATC-Stunden und die Gesamtsumme.",
 "Bist du jetzt verbunden, zeigen die Karten Rufzeichen und Online-Dauer: Diese Sitzung wird zur Summe addiert, sobald das Netzwerk sie aufzeichnet.",
@@ -5044,9 +5258,9 @@ de:[
 "Gib zuerst eine der beiden Nummern ein, dann kopiere ich sie in das andere Feld.","Nummer kopiert. Drücke „Stunden suchen“.",
 "Zusammenfassung kopiert: Füge sie ein, wo du willst.","Gib mindestens eine Nummer ein: die IVAO-VID, die VATSIM-CID oder beide.",
 "Die Nummern wirken zu kurz: Prüfe VID und CID.","Suche Stunden…","Fertig: Stunden aus beiden Netzwerken aktualisiert.",
-"Die Summe oben enthält bereits die letzten auf diesem Gerät gespeicherten IVAO-Stunden. Um sie live zu aktualisieren, öffne die Einstellungen unten auf der Seite, füge deinen API-Schlüssel ein und drücke erneut „Stunden suchen“.",
+"Die Summe oben enthält bereits die letzten auf diesem Gerät gespeicherten IVAO-Stunden. Um sie live zu aktualisieren, öffne die Einstellungen (Zahnrad ⚙ oben rechts), füge deinen API-Schlüssel ein und drücke erneut „Stunden suchen“.",
 "Teilweise fertig: Ein Netzwerk hat geantwortet, das andere nicht. Details in den IVAO- und VATSIM-Karten.",
-"Um die IVAO-Stunden live zu aktualisieren, öffne die Einstellungen unten auf der Seite und füge deinen API-Schlüssel ein, oder gib die Stunden von Hand in der IVAO-Karte ein.",
+"Um die IVAO-Stunden live zu aktualisieren, öffne die Einstellungen (Zahnrad ⚙ oben rechts) und füge deinen API-Schlüssel ein, oder gib die Stunden von Hand in der IVAO-Karte ein.",
 "Kein Netzwerk hat die Stunden zurückgegeben: Prüfe die Nummern und versuche es erneut.",
 "Etwas ist bei der Suche schiefgelaufen: Die Details stehen in den IVAO- und VATSIM-Karten, versuche es bald erneut.",
 "Das automatische Laden der Stunden wurde unterbrochen: Öffne die Einstellungen und drücke „Stunden suchen“.",
@@ -5094,11 +5308,11 @@ de:[
 "In der Luft","Am Boden","Livedaten","Höhe","Bodengeschwindigkeit","Kurs","Geschätzte ETA (UTC)","Position","Frequenz","Route","Bemerkungen",
 "VATSIM-Daten noch nicht gelesen: Drücke „Karte aktualisieren“.",
 "Für die Bereichskontrolle gibt es kein Sektor-ATIS: Das ATIS gehört zu den einzelnen Flughäfen — tippe auf Turm oder Anflug des Flughafens, um es zu lesen.",
-"und","als ATC mit Rufzeichen","online.","Online"
+"und","als ATC mit Rufzeichen","online.","Online","Einstellungen öffnen","Einstellungen schließen","IVAO- und VATSIM-Daten","Design und Sprache","Öffne die Einstellungen und gib VID und CID ein","Willkommen bei Flight","Gib deine IVAO- und VATSIM-Daten ein, um deine Stunden sofort zu sehen. Sie bleiben nur auf diesem Gerät gespeichert: Beim nächsten Öffnen findest du sie im Zahnrad ⚙ oben rechts, ohne dass du erneut gefragt wirst.","Speichern und weiter","Vorerst überspringen","Optional: Er dient dazu, deine IVAO-Stunden live zu aktualisieren, und wird nur auf diesem Gerät gespeichert."
 ],
 es:[
 "Tema","Claro","Oscuro","Total de horas","Total de horas de piloto · IVAO + VATSIM",
-"Para empezar, introduce tu VID de IVAO y tu CID de VATSIM en los Ajustes al final de la página.",
+"Para empezar, introduce tu VID de IVAO y tu CID de VATSIM en los Ajustes (engranaje ⚙ arriba a la derecha).",
 "Total de horas ATC","Piloto + ATC","Equivale a","Copiar el resumen","Mapas en vivo de las dos redes","Mapas en vivo","Mapa en vivo",
 "Elegir el mapa","VATSIM · Mapa en vivo","Mapa oficial",
 "integrado abajo: tráfico, controladores y sectores en tiempo real. Si se queda en blanco, pulsa «Recargar el mapa» o ábrelo a pantalla completa.",
@@ -5145,12 +5359,12 @@ es:[
 "Mapas en vivo de arriba, justo bajo el total de horas",
 ": IVAO WebEye integrado y mapa VATSIM integrado con los sectores dibujados, más el botón para abrir VATSIM Radar a pantalla completa. Donde no haya controlador, se usa UNICOM 122.800.",
 "Horas IVAO","Horas VATSIM","SIN CONFIGURAR","h piloto",
-"Introduce tu VID y tu clave API de IVAO en los Ajustes al final de la página.","Intentar cargar las horas IVAO de nuevo",
+"Introduce tu VID y tu clave API de IVAO en los Ajustes (engranaje ⚙ arriba a la derecha).","Intentar cargar las horas IVAO de nuevo",
 "Introducir la clave API de IVAO","Horas IVAO a mano.","Léelas de tu perfil IVAO y escríbelas aquí: el total de arriba se actualiza enseguida.",
-"Horas de piloto IVAO","Horas ATC IVAO","Introduce tu CID de VATSIM en los Ajustes al final de la página.",
+"Horas de piloto IVAO","Horas ATC IVAO","Introduce tu CID de VATSIM en los Ajustes (engranaje ⚙ arriba a la derecha).",
 "Horas VATSIM a mano.","Si la lectura automática falla, léelas del perfil oficial y escríbelas aquí: el total de arriba se actualiza enseguida.",
 "Horas de piloto VATSIM","Horas ATC VATSIM","Cómo leer los números","VID y CID son dos números diferentes",
-": cada red te asignó el suyo. Si por casualidad coinciden, el botón «Mismo número para ambas» en los Ajustes de abajo te lo copia.",
+": cada red te asignó el suyo. Si por casualidad coinciden, el botón «Mismo número para ambas» en los Ajustes (engranaje ⚙) te lo copia.",
 "IVAO actualiza las horas una vez al día","(a las 12:00 UTC,","fuente IVAO","): el vuelo de hoy puede aparecer mañana.",
 "El total grande solo suma las","horas de piloto","; abajo también encontrarás las horas ATC y la suma completa.",
 "Si estás conectado ahora, en las tarjetas verás el indicativo y cuánto llevas en línea: esa sesión se suma al total cuando la red la registra.",
@@ -5194,9 +5408,9 @@ es:[
 "Escribe primero uno de los dos números y te lo copio en el otro campo.","Número copiado. Pulsa «Buscar las horas».",
 "Resumen copiado: pégalo donde quieras.","Introduce al menos un número: el VID IVAO, el CID VATSIM, o ambos.",
 "Los números parecen demasiado cortos: comprueba VID y CID.","Buscando las horas…","Hecho: horas actualizadas desde ambas redes.",
-"El total de arriba ya incluye las últimas horas IVAO guardadas en este dispositivo. Para actualizarlas en vivo, abre los Ajustes al final de la página, pega tu clave API y pulsa de nuevo «Buscar las horas».",
+"El total de arriba ya incluye las últimas horas IVAO guardadas en este dispositivo. Para actualizarlas en vivo, abre los Ajustes (engranaje ⚙ arriba a la derecha), pega tu clave API y pulsa de nuevo «Buscar las horas».",
 "Hecho en parte: una red respondió y la otra no. Detalles en las tarjetas IVAO y VATSIM.",
-"Para actualizar las horas IVAO en vivo, abre los Ajustes al final de la página y pega tu clave API, o escribe las horas a mano en la tarjeta IVAO.",
+"Para actualizar las horas IVAO en vivo, abre los Ajustes (engranaje ⚙ arriba a la derecha) y pega tu clave API, o escribe las horas a mano en la tarjeta IVAO.",
 "Ninguna red devolvió las horas: comprueba los números y reinténtalo.",
 "Algo salió mal durante la búsqueda: los detalles están en las tarjetas IVAO y VATSIM, reinténtalo en poco tiempo.",
 "La carga automática de las horas se interrumpió: abre los Ajustes y pulsa «Buscar las horas».",
@@ -5244,11 +5458,11 @@ es:[
 "En vuelo","En tierra","Datos en vivo","Altitud","Velocidad respecto al suelo","Rumbo","ETA estimada (UTC)","Posición","Frecuencia","Ruta","Observaciones",
 "Datos VATSIM aún no leídos: pulsa «Actualizar el mapa».",
 "No hay ATIS de sector para el control de área: el ATIS pertenece a los aeropuertos individuales — toca la torre o la aproximación del aeropuerto para leerlo.",
-"y","como ATC con indicativo","en línea.","En línea"
+"y","como ATC con indicativo","en línea.","En línea","Abrir los ajustes","Cerrar los ajustes","Datos de IVAO y VATSIM","Tema e idioma","Abre los ajustes e introduce tu VID y tu CID","Bienvenido a Flight","Introduce tus datos de IVAO y VATSIM para ver tus horas al instante. Quedan guardados solo en este dispositivo: desde la próxima apertura los encontrarás en el engranaje ⚙ de arriba a la derecha, sin que te los volvamos a pedir.","Guardar y continuar","Saltar por ahora","Opcional: sirve para actualizar tus horas IVAO en vivo y se guarda solo en este dispositivo."
 ],
 pt:[
 "Tema","Claro","Escuro","Total de horas","Total de horas de piloto · IVAO + VATSIM",
-"Para começar, insira o seu VID IVAO e o seu CID VATSIM nas Definições no fundo da página.",
+"Para começar, insira o seu VID IVAO e o seu CID VATSIM nas Definições (engrenagem ⚙ no canto superior direito).",
 "Total de horas ATC","Piloto + ATC","Equivale a","Copiar o resumo","Mapas em direto das duas redes","Mapas em direto","Mapa em direto",
 "Escolher o mapa","VATSIM · Mapa em direto","Mapa oficial",
 "incorporado abaixo: tráfego, controladores e setores em tempo real. Se ficar em branco, prima «Recarregar o mapa» ou abra-o em ecrã inteiro.",
@@ -5295,12 +5509,12 @@ pt:[
 "Mapas em direto acima, logo abaixo do total de horas",
 ": IVAO WebEye incorporado e mapa VATSIM incorporado com os setores desenhados, mais o botão para abrir o VATSIM Radar em ecrã inteiro. Onde não houver controlador, usa-se UNICOM 122.800.",
 "Horas IVAO","Horas VATSIM","NÃO CONFIGURADO","h piloto",
-"Insira o seu VID e a sua chave API IVAO nas Definições no fundo da página.","Tentar carregar as horas IVAO novamente",
+"Insira o seu VID e a sua chave API IVAO nas Definições (engrenagem ⚙ no canto superior direito).","Tentar carregar as horas IVAO novamente",
 "Inserir a chave API IVAO","Horas IVAO à mão.","Leia-as do seu perfil IVAO e escreva-as aqui: o total no topo atualiza de imediato.",
-"Horas de piloto IVAO","Horas ATC IVAO","Insira o seu CID VATSIM nas Definições no fundo da página.",
+"Horas de piloto IVAO","Horas ATC IVAO","Insira o seu CID VATSIM nas Definições (engrenagem ⚙ no canto superior direito).",
 "Horas VATSIM à mão.","Se a leitura automática falhar, leia-as do perfil oficial e escreva-as aqui: o total no topo atualiza de imediato.",
 "Horas de piloto VATSIM","Horas ATC VATSIM","Como ler os números","VID e CID são dois números diferentes",
-": cada rede atribuiu-lhe o seu. Se por acaso coincidirem, o botão «Mesmo número para ambas» nas Definições abaixo copia-o para si.",
+": cada rede atribuiu-lhe o seu. Se por acaso coincidirem, o botão «Mesmo número para ambas» nas Definições (engrenagem ⚙) copia-o para si.",
 "A IVAO atualiza as horas uma vez por dia","(às 12:00 UTC,","fonte IVAO","): o voo de hoje pode aparecer amanhã.",
 "O total grande soma apenas as","horas de piloto","; abaixo encontra também as horas ATC e a soma completa.",
 "Se estiver ligado agora, nos cartões vê o indicativo e há quanto tempo está online: essa sessão soma-se ao total quando a rede a registar.",
@@ -5344,9 +5558,9 @@ pt:[
 "Escreva primeiro um dos dois números e copio-o para o outro campo.","Número copiado. Prima «Procurar as horas».",
 "Resumo copiado: cole-o onde quiser.","Insira pelo menos um número: o VID IVAO, o CID VATSIM, ou ambos.",
 "Os números parecem demasiado curtos: verifique VID e CID.","A procurar as horas…","Feito: horas atualizadas das duas redes.",
-"O total no topo já inclui as últimas horas IVAO guardadas neste dispositivo. Para as atualizar em direto, abra as Definições no fundo da página, cole a sua chave API e prima novamente «Procurar as horas».",
+"O total no topo já inclui as últimas horas IVAO guardadas neste dispositivo. Para as atualizar em direto, abra as Definições (engrenagem ⚙ no canto superior direito), cole a sua chave API e prima novamente «Procurar as horas».",
 "Feito em parte: uma rede respondeu, a outra não. Detalhes nos cartões IVAO e VATSIM.",
-"Para atualizar as horas IVAO em direto, abra as Definições no fundo da página e cole a sua chave API, ou escreva as horas à mão no cartão IVAO.",
+"Para atualizar as horas IVAO em direto, abra as Definições (engrenagem ⚙ no canto superior direito) e cole a sua chave API, ou escreva as horas à mão no cartão IVAO.",
 "Nenhuma rede devolveu as horas: verifique os números e tente novamente.",
 "Algo correu mal durante a procura: os detalhes estão nos cartões IVAO e VATSIM, tente novamente em breve.",
 "O carregamento automático das horas foi interrompido: abra as Definições e prima «Procurar as horas».",
@@ -5394,11 +5608,11 @@ pt:[
 "Em voo","Em terra","Dados em direto","Altitude","Velocidade no solo","Rumo","ETA estimada (UTC)","Posição","Frequência","Rota","Observações",
 "Dados VATSIM ainda não lidos: prima «Atualizar o mapa».",
 "Não há ATIS de setor para o controlo de área: o ATIS pertence aos aeroportos individuais — toque na torre ou na aproximação do aeroporto para o ler.",
-"e","como ATC com indicativo","online.","Online"
+"e","como ATC com indicativo","online.","Online","Abrir as definições","Fechar as definições","Dados IVAO e VATSIM","Tema e idioma","Abra as definições e insira o VID e o CID","Bem-vindo ao Flight","Insira os seus dados IVAO e VATSIM para ver as suas horas de imediato. Ficam guardados apenas neste dispositivo: a partir da próxima abertura encontra-os na engrenagem ⚙ no canto superior direito, sem lhos pedirmos de novo.","Guardar e continuar","Saltar por agora","Opcional: serve para atualizar as suas horas IVAO em direto e fica guardada apenas neste dispositivo."
 ],
 nl:[
 "Thema","Licht","Donker","Totaal uren","Totale pilotenuren · IVAO + VATSIM",
-"Voer om te beginnen je IVAO-VID en je VATSIM-CID in bij de Instellingen onderaan de pagina.",
+"Voer om te beginnen je IVAO-VID en je VATSIM-CID in bij de Instellingen (tandwiel ⚙ rechtsboven).",
 "Totale ATC-uren","Piloot + ATC","Dat is","Samenvatting kopiëren","Live kaarten van de twee netwerken","Live kaarten","Live kaart",
 "Kaart kiezen","VATSIM · Live kaart","Officiële",
 "hieronder ingebed: verkeer, verkeersleiders en sectoren in realtime. Blijft hij leeg, druk dan op “Kaart opnieuw laden” of open hem volledig scherm.",
@@ -5445,12 +5659,12 @@ nl:[
 "Live kaarten hierboven, net onder het totaal aantal uren",
 ": ingebed IVAO WebEye en ingebouwde VATSIM-kaart met getekende sectoren, plus de knop om VATSIM Radar volledig scherm te openen. Waar geen verkeersleider is, gebruik je UNICOM 122.800.",
 "IVAO-uren","VATSIM-uren","NIET INGESTELD","piloten-u",
-"Voer je VID en je IVAO-API-sleutel in bij de Instellingen onderaan de pagina.","IVAO-uren opnieuw laden",
+"Voer je VID en je IVAO-API-sleutel in bij de Instellingen (tandwiel ⚙ rechtsboven).","IVAO-uren opnieuw laden",
 "IVAO-API-sleutel invoeren","IVAO-uren handmatig.","Lees ze uit je IVAO-profiel en typ ze hier: het totaal bovenaan werkt meteen bij.",
-"IVAO-pilotenuren","IVAO-ATC-uren","Voer je VATSIM-CID in bij de Instellingen onderaan de pagina.",
+"IVAO-pilotenuren","IVAO-ATC-uren","Voer je VATSIM-CID in bij de Instellingen (tandwiel ⚙ rechtsboven).",
 "VATSIM-uren handmatig.","Als automatisch lezen mislukt, lees ze dan uit het officiële profiel en typ ze hier: het totaal bovenaan werkt meteen bij.",
 "VATSIM-pilotenuren","VATSIM-ATC-uren","Hoe je de cijfers leest","VID en CID zijn twee verschillende nummers",
-": elk netwerk heeft je het zijne toegewezen. Vallen ze toevallig samen, dan kopieert de knop “Zelfde nummer voor beide” in de Instellingen onderaan het voor je.",
+": elk netwerk heeft je het zijne toegewezen. Vallen ze toevallig samen, dan kopieert de knop “Zelfde nummer voor beide” in de Instellingen (tandwiel ⚙) het voor je.",
 "IVAO werkt de uren één keer per dag bij","(om 12:00 UTC,","IVAO-bron","): de vlucht van vandaag kan morgen verschijnen.",
 "Het grote totaal telt alleen de","pilotenuren","op; hieronder vind je ook de ATC-uren en het algemene totaal.",
 "Als je nu verbonden bent, tonen de kaarten het roepteken en hoe lang je online bent: die sessie wordt bij het totaal opgeteld zodra het netwerk hem registreert.",
@@ -5494,9 +5708,9 @@ nl:[
 "Typ eerst een van de twee nummers, dan kopieer ik het naar het andere veld.","Nummer gekopieerd. Druk op “Uren zoeken”.",
 "Samenvatting gekopieerd: plak hem waar je wilt.","Voer minstens één nummer in: de IVAO-VID, de VATSIM-CID, of beide.",
 "De nummers lijken te kort: controleer VID en CID.","Uren zoeken…","Klaar: uren bijgewerkt uit beide netwerken.",
-"Het totaal bovenaan bevat al de laatste op dit apparaat opgeslagen IVAO-uren. Om ze live bij te werken, open je de Instellingen onderaan de pagina, plak je je API-sleutel en druk je opnieuw op “Uren zoeken”.",
+"Het totaal bovenaan bevat al de laatste op dit apparaat opgeslagen IVAO-uren. Om ze live bij te werken, open je de Instellingen (tandwiel ⚙ rechtsboven), plak je je API-sleutel en druk je opnieuw op “Uren zoeken”.",
 "Deels klaar: één netwerk antwoordde, het andere niet. Details in de IVAO- en VATSIM-kaarten.",
-"Om de IVAO-uren live bij te werken, open je de Instellingen onderaan de pagina en plak je je API-sleutel, of voer je de uren handmatig in in de IVAO-kaart.",
+"Om de IVAO-uren live bij te werken, open je de Instellingen (tandwiel ⚙ rechtsboven) en plak je je API-sleutel, of voer je de uren handmatig in in de IVAO-kaart.",
 "Geen van beide netwerken gaf de uren terug: controleer de nummers en probeer opnieuw.",
 "Er ging iets mis tijdens het zoeken: de details staan in de IVAO- en VATSIM-kaarten, probeer het binnenkort opnieuw.",
 "Het automatisch laden van de uren werd onderbroken: open de Instellingen en druk op “Uren zoeken”.",
@@ -5544,7 +5758,7 @@ nl:[
 "In de lucht","Op de grond","Livegegevens","Hoogte","Grondsnelheid","Koers","Geschatte ETA (UTC)","Positie","Frequentie","Route","Opmerkingen",
 "VATSIM-gegevens nog niet gelezen: druk op “Kaart vernieuwen”.",
 "Er is geen sector-ATIS voor gebiedscontrole: de ATIS hoort bij de afzonderlijke luchthavens — tik op de toren of nadering van de luchthaven om hem te lezen.",
-"en","als ATC met roepteken","online.","Online"
+"en","als ATC met roepteken","online.","Online","Instellingen openen","Instellingen sluiten","IVAO- en VATSIM-gegevens","Thema en taal","Open de instellingen en voer je VID en CID in","Welkom bij Flight","Voer je IVAO- en VATSIM-gegevens in om je uren meteen te zien. Ze blijven alleen op dit apparaat bewaard: vanaf de volgende keer dat je de app opent, vind je ze in het tandwiel ⚙ rechtsboven, zonder dat we er opnieuw naar vragen.","Opslaan en doorgaan","Voorlopig overslaan","Optioneel: hiermee worden je IVAO-uren live bijgewerkt en hij wordt alleen op dit apparaat bewaard."
 ]
 };
 var PATTERN_I18N={
