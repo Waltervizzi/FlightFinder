@@ -1,6 +1,7 @@
 const { app, BrowserWindow, shell, dialog } = require('electron');
-const path = require('path');
 const fs = require('fs');
+const { execFile } = require('child_process');
+const path = require('path');
 
 // ---------------------------------------------------------------------------
 // AGGIORNAMENTI AUTOMATICI (electron-updater, provider GitHub)
@@ -140,7 +141,26 @@ if (!gotLock) {
     shell.openExternal(url).catch(() => {});
   }
 
-  function createWindow() {
+  
+function registerNewskyProtocol() {
+  if (process.platform !== 'win32') return;
+  const local = process.env.LOCALAPPDATA || '';
+  const candidates = [
+    path.join(local, 'Programs', 'Newsky', 'Newsky.exe'),
+    path.join(local, 'Newsky', 'Newsky.exe'),
+    'C:\\Program Files\\Newsky\\Newsky.exe',
+    'C:\\Program Files (x86)\\Newsky\\Newsky.exe',
+  ];
+  const exe = candidates.find((c) => { try { return fs.existsSync(c); } catch { return false; } });
+  if (!exe) return;
+  const run = (args) => execFile('reg', args, () => {});
+  run(['add', 'HKCU\\Software\\Classes\\newsky', '/ve', '/d', 'URL:Newsky Protocol', '/f']);
+  run(['add', 'HKCU\\Software\\Classes\\newsky', '/v', 'URL Protocol', '/d', '', '/f']);
+  run(['add', 'HKCU\\Software\\Classes\\newsky\\DefaultIcon', '/ve', '/d', exe + ',0', '/f']);
+  run(['add', 'HKCU\\Software\\Classes\\newsky\\shell\\open\\command', '/ve', '/d', '"' + exe + '" "%1"', '/f']);
+}
+
+function createWindow() {
     mainWindow = new BrowserWindow({
       width: 1280,
       height: 900,
@@ -182,7 +202,7 @@ if (!gotLock) {
     }
   });
 
-  app.whenReady().then(createWindow);
+  app.whenReady().then(() => { registerNewskyProtocol(); createWindow(); });
   app.on('window-all-closed', () => app.quit());
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
