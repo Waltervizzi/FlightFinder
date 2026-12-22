@@ -144,6 +144,10 @@
   .welcome-actions .primary{flex:1 1 200px}
   .welcome-status{min-height:1.5em;margin:12px 2px 0;color:var(--muted);font-size:.95rem}
   .welcome-status.err{color:var(--err);font-weight:600}
+  .changelog-version{display:inline-block;margin:0 0 14px;padding:4px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:.85rem;font-weight:700}
+  .changelog-list{margin:0;padding-left:22px;color:var(--muted)}
+  .changelog-list li{margin:10px 0}
+  .changelog-list li::marker{color:var(--ivao);font-weight:800}
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
   label .hint{display:block;font-weight:500;color:var(--muted);font-size:.82rem;margin-top:2px}
@@ -442,7 +446,30 @@
   @media (max-width:720px){
     .map-search{width:calc(100% - 84px);left:12px;transform:none}
     .map-follow-chip{max-width:calc(100% - 150px);font-size:.86rem}
+    /* Scheda aperta a foglio inferiore: il chip "Segui" resterebbe sepolto
+       sotto la scheda, quindi si nasconde come il pulsante Livelli; per
+       fermare il follow resta il pulsante dentro la scheda dell'aereo. */
+    .vatsim-map-frame:has(.vatsim-detail:not([hidden])) .map-follow-chip{display:none}
   }
+  /* Scheda dettaglio aperta (ATIS o info aereo/ATC): su desktop la ricerca
+     si sposta a destra del pannello (12 + 364 + 12 di margine) e si
+     restringe lasciando liberi i controlli zoom a destra, così non copre
+     mai la ✕ di chiusura della scheda. Anche il chip "Segui" si centra
+     nell'area libera a destra del pannello. */
+  @media (min-width:721px){
+    .vatsim-map-frame:has(.vatsim-detail:not([hidden])) .map-search{
+      left:388px;transform:none;width:min(400px,calc(100% - 448px))}
+    .vatsim-map-frame:has(.vatsim-detail:not([hidden])) .map-follow-chip{
+      left:calc(50% + 194px);max-width:calc(100% - 412px)}
+  }
+  /* Schermo intero: la ricerca scende nella riga dei controlli zoom, sotto
+     il pulsante "Esci da schermo intero", così non lo copre sulle finestre
+     strette e resta libera dalla scheda dettaglio. */
+  .vatsim-map-frame:fullscreen .map-search,
+  .vatsim-map-frame.map-pseudo-fullscreen .map-search{
+    top:calc(64px + env(safe-area-inset-top,0px))}
+  .vatsim-map-frame:-webkit-full-screen .map-search{
+    top:calc(64px + env(safe-area-inset-top,0px))}
   /* Meteo reale METAR/TAF della tratta, sotto il confronto ATIS. */
   .wx-title{margin:20px 0 0;font-size:1.25rem}
   .wx-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
@@ -475,14 +502,17 @@
   .vatsim-map-frame.map-pseudo-fullscreen .maplibregl-ctrl-top-right{top:64px}
   /* Scheda dettaglio VATSIM al clic, come quella di IVAO WebEye:
      pannello scuro a sinistra con testata blu, riquadri dati e X. */
-  .vatsim-detail{position:absolute;left:12px;top:12px;bottom:12px;z-index:20;width:min(364px,calc(100% - 24px));overflow-y:auto;overscroll-behavior:contain;background:#0d1526;color:#eef3ff;border:1px solid rgba(147,167,201,.45);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.6);padding:10px}
+  /* z-index sopra ricerca, chip e Livelli (30): la ✕ della scheda resta
+     sempre visibile e cliccabile, anche se un messaggio di ricerca lungo
+     scende fino alla scheda su schermi bassi. */
+  .vatsim-detail{position:absolute;left:12px;top:12px;bottom:12px;z-index:40;width:min(364px,calc(100% - 24px));overflow-y:auto;overscroll-behavior:contain;background:#0d1526;color:#eef3ff;border:1px solid rgba(147,167,201,.45);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.6);padding:10px}
   .vatsim-detail[hidden]{display:none}
-  .vd-head{position:relative;background:linear-gradient(160deg,#2b5cff,#173a9e);border-radius:12px;padding:16px 44px 16px 16px}
+  .vd-head{position:relative;background:linear-gradient(160deg,#2b5cff,#173a9e);border-radius:12px;padding:16px 62px 16px 16px}
   .vd-kicker{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#c9d9ff}
   .vd-call{font-size:1.85rem;font-weight:900;line-height:1.1;margin:2px 0;word-break:break-word}
   .vd-sub{color:#dbe7ff;font-size:.98rem}
   .vd-freq{display:inline-block;margin-top:10px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-family:"IBM Plex Mono",monospace;font-weight:700}
-  .vd-close{position:absolute;top:10px;right:10px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(5,10,25,.35);border-color:rgba(255,255,255,.45);color:#fff;font-size:1rem;line-height:1}
+  .vd-close{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(5,10,25,.35);border-color:rgba(255,255,255,.45);color:#fff;font-size:1rem;line-height:1}
   .vd-route{display:flex;align-items:flex-start;gap:10px;margin-top:16px}
   .vd-route .vd-ap{flex:1;min-width:0}
   .vd-route .vd-ap.arr{text-align:right}
@@ -516,7 +546,9 @@
   .vd-foot button{background:transparent;border-color:rgba(147,167,201,.55);color:#eef3ff;padding:8px 14px}
   .vd-gone{padding:8px 6px 2px;color:#dbe7ff}
   @media (max-width:720px){
-    .vatsim-detail{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:74%}
+    /* Il foglio resta sotto la barra di ricerca (anche a schermo intero,
+       dove la ricerca scende a 64px): la ✕ non finisce mai sotto la barra. */
+    .vatsim-detail{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:min(74%,calc(100% - 134px))}
     .vd-tiles{grid-template-columns:repeat(3,1fr)}
   }
   .map-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--panel-ink);background:radial-gradient(circle at 50% 38%,#161a1f 0,#050607 62%)}
@@ -528,7 +560,8 @@
   .map-legend .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1.5px solid #fff;box-shadow:0 0 0 1px var(--line)}
   .map-legend .lg-plane{display:inline-block;width:17px;height:17px;margin-right:6px;vertical-align:-3px;color:#2f7bff}
   .map-legend .lg-sector{display:inline-block;width:16px;height:12px;margin-right:7px;vertical-align:-1px;border:1.5px solid;border-radius:2px}
-  .map-legend .lg-diamond{display:inline-block;width:11px;height:11px;margin:0 8px 0 2px;vertical-align:-1px;transform:rotate(45deg);border:1.5px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .map-legend .lg-badges{display:inline-flex;gap:3px;margin-right:7px;vertical-align:-4px}
+  .map-legend .lg-badge{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1.5px solid #0b0e13;color:#fff;font-size:.62rem;font-weight:800;line-height:1}
   .map-fallback{padding:18px;color:var(--muted)}
   .map-fallback h3{color:var(--ink);margin:0 0 8px}
   .map-fallback ul{margin:8px 0;padding-left:20px}
@@ -674,9 +707,9 @@
         <span><span class="lg-sector" style="border-color:#3ddc68;background:rgba(61,220,104,.15)"></span>Settore CTR/FIR intero</span>
         <span><span class="lg-sector" style="border-color:#ff6a4d;background:rgba(255,106,77,.15)"></span>Sottosettore, Avvicinamento e Partenze</span>
         <span><span class="lg-sector" style="border-color:#b07fe8;background:rgba(176,127,232,.15)"></span>Oceanico (FSS)</span>
-        <span><span class="lg-diamond" style="background:#f5c542"></span>Torre, Ground, Delivery (senza settore disegnato)</span>
+        <span><span class="lg-badges" aria-hidden="true"><span class="lg-badge" style="background:#38bdf8;color:#0b0e13">D</span><span class="lg-badge" style="background:#1c8a46">G</span><span class="lg-badge" style="background:#dc2626">T</span><span class="lg-badge" style="background:#2563eb">A</span><span class="lg-badge" style="background:#7c3aed">C</span><span class="lg-badge" style="background:#a21caf">F</span><span class="lg-badge" style="background:#facc15;color:#0b0e13">A</span></span>Badge ATC: D Delivery · G Ground · T Torre · A Avvicinamento e Partenze · C Controllo d’area (CTR) · F Oceanico (FSS) · A giallo ATIS</span>
         <span><span class="lg-sector" style="border-color:#8a94a6;background:#050607;border-top:2px solid #9aa1a9"></span>Confini e nomi delle nazioni</span>
-        <span>I piloti a terra non sono mostrati. <strong>Tocca un aereo, un settore ATC o la sua etichetta</strong> per aprire la sua scheda, come su IVAO WebEye: per i controlli frequenza, tempo online e ATIS dell’aeroporto; per gli aerei tratta, quota, velocità, prua e squawk. Passando sopra con il mouse vedi l’anteprima; tocca la mappa vuota o la ✕ per chiudere la scheda.</span>
+        <span>I piloti a terra non sono mostrati. <strong>Tocca un aereo, un settore ATC, un badge o la sua etichetta</strong> per aprire la sua scheda, come su IVAO WebEye: per i controlli frequenza, tempo online e ATIS dell’aeroporto; per gli aerei tratta, quota, velocità, prua e squawk. Passando sopra con il mouse vedi l’anteprima; tocca la mappa vuota o la ✕ per chiudere la scheda.</span>
         <span>Con la casella di ricerca sulla mappa voli sopra un aeroporto (codice ICAO) o un aereo online (callsign); dalla scheda di un aereo, “Segui questo aereo” tiene la mappa centrata su di lui a ogni aggiornamento, finché non lo fermi o trascini la mappa.</span>
       </div>
       <div class="map-fallback" id="vatsimMapFallback" hidden></div>
@@ -973,6 +1006,17 @@
     </div>
   </div>
 
+  <div class="welcome-overlay" id="changelogOverlay" aria-hidden="true">
+    <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+      <h2 id="changelogTitle">Novità di questa versione</h2>
+      <p class="changelog-version" id="changelogVersion">Flight Finder</p>
+      <ul class="changelog-list" id="changelogList"></ul>
+      <div class="welcome-actions">
+        <button type="button" class="primary" id="changelogCloseBtn">Ho capito</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
     Dati: <a href="https://api.vatsim.net/" target="_blank" rel="noopener">API VATSIM</a> ·
     <a href="https://wiki.ivao.aero/en/home/devops/api/documentation-v2" target="_blank" rel="noopener">API IVAO</a> ·
@@ -1240,6 +1284,11 @@
     if(link) openSettings();
   });
   document.addEventListener("keydown", function(ev){
+    if(changelogIsOpen()){
+      if(ev.key === "Escape") dismissChangelog();
+      else if(ev.key === "Tab") trapTab($("changelogOverlay"), ev);
+      return;
+    }
     if(welcomeIsOpen()){
       if(ev.key === "Escape") dismissWelcome();
       else if(ev.key === "Tab") trapTab($("welcomeOverlay"), ev);
@@ -1277,6 +1326,7 @@
     closeWelcome();
     var gear = $("gearBtn");
     if(gear) gear.focus();
+    scheduleChangelog();
   }
   function maybeShowWelcome(){
     var hasData = !!($("ivaoVid").value.trim() || $("vatsimCid").value.trim() || cleanKey($("ivaoKey").value));
@@ -1322,6 +1372,69 @@
     closeWelcome();
     refreshSettingsHint();
     $("searchForm").dispatchEvent(new Event("submit", {cancelable:true}));
+    scheduleChangelog();
+  });
+
+  /* Novità di questa versione (changelog): alla prima apertura dopo un
+     aggiornamento mostro cosa è cambiato, una volta sola per versione.
+     Per la prossima release basta aggiornare APP_VERSION e aggiungere
+     la sua voce in CHANGELOG (testi in italiano: le altre lingue li
+     traducono come il resto dell'interfaccia). La versione già vista
+     si salva su questo dispositivo; chiudendo con "Ho capito" il popup
+     non ricompare fino alla versione successiva. Se è dovuto anche il
+     popup del primo avvio, quello va prima e questo segue alla sua
+     chiusura, senza mai sovrapporsi. */
+  var APP_VERSION = "1.2.3";
+  var CHANGELOG = {
+    "1.2.3": [
+      "Sulla mappa VATSIM i controlli ora si riconoscono dalla lettera della posizione, come su VATSIM Radar: D Delivery, G Ground, T Torre, A Avvicinamento e Partenze, C Controllo d’area (CTR), F Oceanico (FSS). Tocca un badge per aprire la scheda del controllo, come prima.",
+      "Questo messaggio con le novità: a ogni aggiornamento, alla prima apertura ti mostro cosa è cambiato. Premi “Ho capito” per chiuderlo: non ricompare fino alla prossima versione."
+    ]
+  };
+  var CHANGELOG_STORE = "ore-ivao-vatsim-condivisa:changelog-seen";
+  function changelogSeenVersion(){
+    try { return window.localStorage.getItem(CHANGELOG_STORE) || ""; } catch(e){ return ""; }
+  }
+  function changelogIsOpen(){
+    var overlay = $("changelogOverlay");
+    return !!(overlay && overlay.classList.contains("open"));
+  }
+  function dismissChangelog(){
+    try { window.localStorage.setItem(CHANGELOG_STORE, APP_VERSION); } catch(e){}
+    var overlay = $("changelogOverlay");
+    if(overlay){
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+    }
+    document.body.classList.remove("settings-open");
+    var gear = $("gearBtn");
+    if(gear) gear.focus();
+  }
+  function maybeShowChangelog(){
+    if(changelogIsOpen() || welcomeIsOpen()) return;
+    if(changelogSeenVersion() === APP_VERSION) return;
+    var items = CHANGELOG[APP_VERSION];
+    if(!items || !items.length) return;
+    var overlay = $("changelogOverlay"), list = $("changelogList");
+    if(!overlay || !list) return;
+    $("changelogVersion").textContent = "Flight Finder " + APP_VERSION;
+    list.innerHTML = "";
+    items.forEach(function(text){
+      var li = document.createElement("li");
+      li.textContent = text;
+      list.appendChild(li);
+    });
+    overlay.removeAttribute("aria-hidden");
+    overlay.classList.add("open");
+    document.body.classList.add("settings-open");
+    setTimeout(function(){ $("changelogCloseBtn").focus(); }, 80);
+  }
+  function scheduleChangelog(){
+    setTimeout(maybeShowChangelog, 400);
+  }
+  $("changelogCloseBtn").addEventListener("click", dismissChangelog);
+  $("changelogOverlay").addEventListener("click", function(ev){
+    if(ev.target === this) dismissChangelog();
   });
   function refreshSettingsHint(){
     var vid = $("ivaoVid").value.trim(), cid = $("vatsimCid").value.trim();
@@ -3372,6 +3485,9 @@
     setStatus("Il caricamento automatico delle ore si è interrotto: apri le Impostazioni e premi “Cerca le ore”.", true);
   }
   maybeShowWelcome();
+  /* Se il popup del primo avvio è aperto, questo aspetta la sua chiusura
+     (scheduleChangelog); altrimenti le novità compaiono subito. */
+  maybeShowChangelog();
   try {
     // Tratta di esempio già impostata (LIRF → EHAM): mostra subito i controlli.
     checkRoute(false);
@@ -3500,19 +3616,19 @@
     dark:      { veil:true,  land:true,  border:"#9aa1a9", borderOpacity:0.5,
                  countryNames:true,  countryLabel:"#868e96", countryHalo:"#000000",
                  callsign:"#f2f5f9", callsignHalo:"#0b0e13",
-                 planeLine:"#0b2a5e", atcLine:"#0b0e13", sectorFill:1 },
+                 planeLine:"#0b2a5e", sectorFill:1 },
     satellite: { veil:false, land:false, border:"#ffffff", borderOpacity:0.55,
                  countryNames:true,  countryLabel:"#ffffff", countryHalo:"#101418",
                  callsign:"#ffffff", callsignHalo:"#0b0e13",
-                 planeLine:"#ffffff", atcLine:"#ffffff", sectorFill:1.7 },
+                 planeLine:"#ffffff", sectorFill:1.7 },
     streets:   { veil:false, land:false, border:"#7c8aa0", borderOpacity:0.55,
                  countryNames:false, countryLabel:"#5a6a86", countryHalo:"#ffffff",
                  callsign:"#10203c", callsignHalo:"#ffffff",
-                 planeLine:"#0b2a5e", atcLine:"#26303c", sectorFill:1.35 },
+                 planeLine:"#0b2a5e", sectorFill:1.35 },
     terrain:   { veil:false, land:false, border:"#6f5f4b", borderOpacity:0.5,
                  countryNames:false, countryLabel:"#5d4f3a", countryHalo:"#ffffff",
                  callsign:"#1c2733", callsignHalo:"#ffffff",
-                 planeLine:"#ffffff", atcLine:"#26303c", sectorFill:1.35 }
+                 planeLine:"#ffffff", sectorFill:1.35 }
   };
   var COUNTRY_LABEL_IDS = ["vatsim-country-labels-big", "vatsim-country-labels-mid",
                            "vatsim-country-labels-small"];
@@ -3551,11 +3667,9 @@
     vis("vatsim-sectors-line", mapPrefs.sectors);
     setPaint("vatsim-sectors-fill", "fill-opacity",
              ["*", ["get", "fillOpacity"], paint.sectorFill]);
-    bandLayerIds("vatsim-atc", "fill").concat(bandLayerIds("vatsim-atc", "line"))
+    bandLayerIds("vatsim-atc-badge", "circle")
+      .concat(bandLayerIds("vatsim-atc-badge", "letter"))
       .forEach(function(id){ vis(id, mapPrefs.sectors); });
-    bandLayerIds("vatsim-atc", "line").forEach(function(id){
-      setPaint(id, "line-color", paint.atcLine);
-    });
     bandLayerIds("vatsim-planes", "fill").concat(bandLayerIds("vatsim-planes", "line"))
       .forEach(function(id){ vis(id, mapPrefs.planes); });
     bandLayerIds("vatsim-planes", "line").forEach(function(id){
@@ -3712,13 +3826,34 @@
     if(suffix === "GND") return "Ground";
     if(suffix === "DEL") return "Delivery";
     if(suffix === "FSS") return "FSS · Informazioni";
+    if(suffix === "ATIS") return "ATIS";
     return ATC_FACILITY[c.facility] || "Controllo ATC";
   }
-  function atcColor(facility){
-    if(facility === 1) return "#b07fe8";
-    if(facility >= 6) return "#3ddc68";
-    if(facility === 5) return "#ff6a4d";
-    return "#f5c542";
+  /* Badge con la lettera della posizione, come su VATSIM Radar:
+     D Delivery azzurra, G Ground verde, T Torre rossa,
+     A Avvicinamento/Partenze blu, C Controllo d'area (CTR) viola,
+     F Oceanico (FSS) fucsia e A gialla per le stazioni ATIS.
+     La lettera segue il suffisso del callsign, con il facility come
+     riserva; sui colori chiari (azzurro e giallo) la lettera è scura,
+     sugli altri bianca, così resta leggibile su tutte le basi mappa. */
+  var ATC_BADGE_COLORS = { D:"#38bdf8", G:"#1c8a46", T:"#dc2626",
+                           A:"#2563eb", C:"#7c3aed", F:"#a21caf" };
+  var ATC_ATIS_BADGE_COLOR = "#facc15";
+  var ATC_BADGE_DARK_TEXT = { D:true };
+  function atcBadgeLetter(callsign, facility){
+    var suffix = String(callsign || "").toUpperCase().split("_").pop();
+    if(suffix === "DEL") return "D";
+    if(suffix === "GND") return "G";
+    if(suffix === "TWR") return "T";
+    if(suffix === "APP" || suffix === "DEP" || suffix === "ARR") return "A";
+    if(suffix === "CTR") return "C";
+    if(suffix === "FSS") return "F";
+    if(facility === 1) return "F";
+    if(facility === 2) return "D";
+    if(facility === 3) return "G";
+    if(facility === 4) return "T";
+    if(facility === 5) return "A";
+    return "C";
   }
   /* Confini dei settori dai dataset pubblici CC BY-SA 4.0 che alimentano
      anche VATSIM Radar: VAT-Spy (FIR e sottosettori CTR, con la mappa
@@ -3880,35 +4015,61 @@
                    (c.frequency ? " · " + c.frequency + " MHz" : "") +
                    (onlineFor(c.logon_time) ? " · " + onlineFor(c.logon_time) : "") });
     });
+    /* Stazioni ATIS: badge giallo con la A, posizione dalla loro
+       antenna come per i controlli. */
+    (data.atis || []).forEach(function(a){
+      var antennas = (byCallsign[a.callsign] || []).filter(function(t){
+        return typeof t.latDeg === "number" && typeof t.lonDeg === "number" &&
+          Math.abs(t.latDeg) <= 90 && Math.abs(t.lonDeg) <= 180;
+      });
+      if(!antennas.length) return;
+      var freqHz = parseFloat(a.frequency) * 1e6;
+      var onFreq = isFinite(freqHz)
+        ? antennas.filter(function(t){ return Math.abs(t.frequency - freqHz) < 5000; })
+        : [];
+      var pool = onFreq.length ? onFreq : antennas;
+      var first = pool.slice().sort(function(x,y){ return (x.id||0) - (y.id||0); })[0];
+      out.push({ callsign:a.callsign, facility:0, atis:true,
+                 lat:first.latDeg, lon:first.lonDeg,
+                 label:a.callsign + " · ATIS" +
+                   (a.atis_code ? " " + a.atis_code : "") +
+                   (a.frequency ? " · " + a.frequency + " MHz" : "") +
+                   (onlineFor(a.logon_time) ? " · " + onlineFor(a.logon_time) : "") });
+    });
     /* Controlli sullo stesso aeroporto (Delivery, Ground, Torre,
-       Avvicinamento) cadrebbero sullo stesso punto: li scosto di pochi
-       pixel secondo il tipo di posizione, così si vedono e si toccano
-       tutti. Lo scostamento è in pixel e viene convertito per fascia di
-       zoom più sotto. */
+       Avvicinamento, ATIS) cadrebbero sullo stesso punto: li scosto di
+       pochi pixel secondo il tipo di posizione, così si vedono e si
+       toccano tutti. Lo scostamento è in pixel e viene convertito per
+       fascia di zoom più sotto. */
     var groups = {};
     out.forEach(function(a){
       var key = a.lat.toFixed(3) + "," + a.lon.toFixed(3);
       (groups[key] = groups[key] || []).push(a);
     });
-    var OFFSET = { 1:[0,0], 2:[-13,11], 3:[-13,-11], 4:[13,-11], 5:[13,11], 6:[0,0] };
+    var OFFSET = { 1:[0,0], 2:[-14,12], 3:[-14,-12], 4:[14,-12], 5:[14,12], 6:[0,0],
+                   atis:[0,26] };
     Object.keys(groups).forEach(function(key){
       var group = groups[key];
       if(group.length < 2){ group[0].offset = [0,0]; return; }
       var seen = {};
       group.forEach(function(a){
-        var base = OFFSET[a.facility] || [0,0];
-        var dup = seen[a.facility] || 0;
-        seen[a.facility] = dup + 1;
-        a.offset = [base[0] + dup * 15, base[1] - dup * 15];
+        var slot = a.atis ? "atis" : a.facility;
+        var base = OFFSET[slot] || [0,0];
+        var dup = seen[slot] || 0;
+        seen[slot] = dup + 1;
+        a.offset = [base[0] + dup * 19, base[1] - dup * 19];
       });
     });
     return out;
   }
-  /* Sagome disegnate come poligoni GeoJSON (l’helper mappa non lascia
-     registrare icone): una copia per fascia di zoom, scalata in modo che
-     aereo e rombo ATC restino circa della stessa grandezza a schermo.
-     La scala in gradi tiene conto della latitudine, così la forma non si
-     deforma in proiezione Mercatore. */
+  /* Sagome degli aerei disegnate come poligoni GeoJSON: una copia per
+     fascia di zoom, scalata in modo che l'aereo resti circa della
+     stessa grandezza a schermo. La scala in gradi tiene conto della
+     latitudine, così la forma non si deforma in proiezione Mercatore.
+     I badge ATC invece sono punti (cerchio + lettera) con raggio e
+     testo in pixel, già costanti a ogni zoom; la copia per fascia
+     serve solo a applicare lo scostamento in pixel tra posizioni
+     sullo stesso aeroporto. */
   var MAP_BANDS = [ {min:0,max:3.5,z:3}, {min:3.5,max:4.5,z:4}, {min:4.5,max:5.5,z:5},
                     {min:5.5,max:6.5,z:6}, {min:6.5,max:7.5,z:7}, {min:7.5,max:8.5,z:8},
                     {min:8.5,max:9.5,z:9}, {min:9.5,max:24,z:10} ];
@@ -3929,14 +4090,6 @@
     });
     ring.push(ring[0].slice());
     return ring;
-  }
-  function diamondRing(lat, lon, offset, band){
-    var rPx = 8.5, dpp = degPerPx(band.z);
-    var cosLat = Math.max(0.15, Math.cos(lat * Math.PI / 180));
-    var cLon = lon + (offset ? offset[0] : 0) * dpp;
-    var cLat = lat + (offset ? offset[1] : 0) * dpp * cosLat;
-    var rLon = rPx * dpp, rLat = rPx * dpp * cosLat;
-    return [[cLon, cLat + rLat], [cLon + rLon, cLat], [cLon, cLat - rLat], [cLon - rLon, cLat], [cLon, cLat + rLat]];
   }
   function bandLayers(sourceId, kind, paint){
     var layers = [];
@@ -4105,8 +4258,11 @@
       html += atisBoxHTML([], "Per il controllo d’area non c’è un ATIS di settore: " +
         "l’ATIS è quello dei singoli aeroporti — tocca la torre o l’avvicinamento dell’aeroporto per leggerlo.");
     }
-    var notes = (c.text_atis || []).map(function(l){ return String(l || "").trim(); })
-      .filter(Boolean).join("\n");
+    /* Per una stazione ATIS il text_atis è l'ATIS stesso, già mostrato
+       qui sopra: non ripeterlo come note del controllo. */
+    var notes = suffix === "ATIS" ? "" :
+      (c.text_atis || []).map(function(l){ return String(l || "").trim(); })
+        .filter(Boolean).join("\n");
     if(notes)
       html += '<div class="vd-box"><h3>Note del controllo</h3><div class="vd-mono">' +
         esc(notes) + "</div></div>";
@@ -4207,6 +4363,9 @@
     } else {
       (detailData.controllers || []).forEach(function(c){
         if(c.callsign === detailState.callsign && c.facility > 0) found = c;
+      });
+      if(!found) (detailData.atis || []).forEach(function(a){
+        if(a.callsign === detailState.callsign) found = a;
       });
       panel.innerHTML = found ? renderAtcDetail(found)
         : vdHead("Controllo ATC", detailState.callsign, "") +
@@ -4773,25 +4932,32 @@
             });
           });
         });
+        /* Badge lettera per ogni controllo (anche chi ha il settore
+           disegnato, come prima col rombo) ed etichetta callsign per
+           chi non ha un settore: stessa posizione, scostamento in
+           pixel convertito per fascia di zoom. */
         var atcFeatures = [], atcLabelFeatures = [];
         atcs.forEach(function(a){
-          MAP_BANDS.forEach(function(band, i){
-            atcFeatures.push({
-              type:"Feature",
-              geometry:{ type:"Polygon", coordinates:[diamondRing(a.lat, a.lon, a.offset, band)] },
-              properties:{ label:a.label, band:i, color:atcColor(a.facility),
-                           kind:"atc", callsign:a.callsign }
-            });
-          });
-          if(sectorMatched[a.callsign]) return;
+          var letter = a.atis ? "A" : atcBadgeLetter(a.callsign, a.facility);
+          var color = a.atis ? ATC_ATIS_BADGE_COLOR : ATC_BADGE_COLORS[letter];
+          var textColor = (a.atis || ATC_BADGE_DARK_TEXT[letter]) ? "#0b0e13" : "#ffffff";
           var cosLat = Math.max(0.15, Math.cos(a.lat * Math.PI / 180));
           MAP_BANDS.forEach(function(band, i){
             var dpp = degPerPx(band.z);
+            var coords = [
+              a.lon + (a.offset ? a.offset[0] : 0) * dpp,
+              a.lat + (a.offset ? a.offset[1] : 0) * dpp * cosLat ];
+            atcFeatures.push({
+              type:"Feature",
+              geometry:{ type:"Point", coordinates:coords },
+              properties:{ label:a.label, band:i, letter:letter,
+                           color:color, textcolor:textColor,
+                           kind:"atc", callsign:a.callsign, callsigns:a.callsign }
+            });
+            if(sectorMatched[a.callsign] || a.atis) return;
             atcLabelFeatures.push({
               type:"Feature",
-              geometry:{ type:"Point", coordinates:[
-                a.lon + (a.offset ? a.offset[0] : 0) * dpp,
-                a.lat + (a.offset ? a.offset[1] : 0) * dpp * cosLat ] },
+              geometry:{ type:"Point", coordinates:coords },
               properties:{ label:a.label, callsign:a.callsign, facility:a.facility, band:i,
                            kind:"atc", callsigns:a.callsign }
             });
@@ -4821,7 +4987,7 @@
           "text-field":["get","callsign"],
           "text-font":["Open Sans Semibold"],
           "text-size":["interpolate",["linear"],["zoom"],4,10,7,12],
-          "text-anchor":"top", "text-offset":[0,0.9],
+          "text-anchor":"top", "text-offset":[0,1.05],
           "text-allow-overlap":false, "text-optional":true,
           "visibility":layerVis(mapPrefs.labels)
         };
@@ -4853,6 +5019,32 @@
             minzoom:Math.max(band.min, 5.6), maxzoom:band.max,
             filter:["all", ["==", ["get","band"], i], ["<", ["get","facility"], 6]],
             layout:labelLayout, paint:labelPaint });
+        });
+        /* Badge ATC: cerchio pieno col colore del tipo e lettera al
+           centro (scura su azzurro e giallo, bianca sugli altri),
+           bordo scuro su tutte le basi. Comandati dall'interruttore
+           Settori ATC come i rombi di prima; le etichette callsign
+           restano sotto il loro interruttore. */
+        var badgeCircleLayers = [], badgeLetterLayers = [];
+        MAP_BANDS.forEach(function(band, i){
+          badgeCircleLayers.push({
+            id:"vatsim-atc-badge-circle-" + i, type:"circle", source:"vatsim-atc",
+            minzoom:band.min, maxzoom:band.max,
+            filter:["==", ["get","band"], i],
+            layout:{ "visibility":layerVis(mapPrefs.sectors) },
+            paint:{ "circle-radius":10, "circle-color":["get","color"],
+                    "circle-opacity":0.97,
+                    "circle-stroke-width":1.5, "circle-stroke-color":"#0b0e13" } });
+          badgeLetterLayers.push({
+            id:"vatsim-atc-badge-letter-" + i, type:"symbol", source:"vatsim-atc",
+            minzoom:band.min, maxzoom:band.max,
+            filter:["==", ["get","band"], i],
+            layout:{ "text-field":["get","letter"],
+                     "text-font":["Open Sans Semibold"],
+                     "text-size":11, "text-anchor":"center",
+                     "text-allow-overlap":true, "text-ignore-placement":true,
+                     "visibility":layerVis(mapPrefs.sectors) },
+            paint:{ "text-color":["get","textcolor"] } });
         });
         function countryLabelLayer(id, minzoom, filter, sizeStops){
           return { id:id, type:"symbol", source:"vatsim-country-labels",
@@ -4938,16 +5130,13 @@
                       "line-width":["interpolate",["linear"],["zoom"],4,1.2,8,2],
                       "line-opacity":0.95 } }
           ]
-          .concat(bandVisLayers("vatsim-atc", "fill",
-                    { "fill-color":["get","color"], "fill-opacity":0.95 }, mapPrefs.sectors))
-          .concat(bandVisLayers("vatsim-atc", "line",
-                    { "line-color":basePaint.atcLine, "line-width":1.1, "line-opacity":0.9 },
-                    mapPrefs.sectors))
+          .concat(badgeCircleLayers)
           .concat(bandVisLayers("vatsim-planes", "fill",
                     { "fill-color":"#2f7bff", "fill-opacity":0.96 }, mapPrefs.planes))
           .concat(bandVisLayers("vatsim-planes", "line",
                     { "line-color":basePaint.planeLine, "line-width":0.8, "line-opacity":0.9 },
                     mapPrefs.planes))
+          .concat(badgeLetterLayers)
           .concat(labelLayers)
         };
         var glMap = null;
@@ -4978,8 +5167,9 @@
            (handleMapTap fa rileggere il punto toccato con un mousemove
            sintetico sul canvas). */
         var interactiveIds = glMap.__labelLayerIds
+          .concat(bandLayerIds("vatsim-atc-badge", "letter"))
+          .concat(bandLayerIds("vatsim-atc-badge", "circle"))
           .concat(bandLayerIds("vatsim-planes", "fill"))
-          .concat(bandLayerIds("vatsim-atc", "fill"))
           .concat(["vatsim-sectors-fill"]);
         var tip = $("vatsimMapTip");
         function hideTip(){ if(tip) tip.hidden = true; }
@@ -5629,7 +5819,13 @@ setTimeout(function(){
   "Sereno": "Clear",
   "calmo": "calm",
   "Meteo reale, non della rete: METAR e TAF da Aviation Weather Center (NOAA), fonte pubblica senza chiave. Nel simulatore il meteo può differire secondo le sue impostazioni.": "Real weather, not the network's: METAR and TAF from the Aviation Weather Center (NOAA), a public source with no key needed. In the simulator the weather may differ depending on its settings.",
-  "Non sono riuscito a leggere METAR e TAF reali in questo momento: la fonte meteo non ha risposto, né direttamente né dai relay. Riprova con “Aggiorna adesso”; intanto controlli e ATIS qui sopra restano validi.": "I couldn't read the real METAR and TAF right now: the weather source didn't answer, neither directly nor via the relays. Try again with “Refresh now”; meanwhile the controllers and ATIS above are still valid."
+  "Non sono riuscito a leggere METAR e TAF reali in questo momento: la fonte meteo non ha risposto, né direttamente né dai relay. Riprova con “Aggiorna adesso”; intanto controlli e ATIS qui sopra restano validi.": "I couldn't read the real METAR and TAF right now: the weather source didn't answer, neither directly nor via the relays. Try again with “Refresh now”; meanwhile the controllers and ATIS above are still valid.",
+  "Badge ATC: D Delivery · G Ground · T Torre · A Avvicinamento e Partenze · C Controllo d’area (CTR) · F Oceanico (FSS) · A giallo ATIS": "ATC badges: D Delivery · G Ground · T Tower · A Approach and Departures · C Area control (CTR) · F Oceanic (FSS) · yellow A ATIS",
+  "Tocca un aereo, un settore ATC, un badge o la sua etichetta": "Tap an aircraft, an ATC sector, a badge or its label",
+  "Novità di questa versione": "What’s new in this version",
+  "Sulla mappa VATSIM i controlli ora si riconoscono dalla lettera della posizione, come su VATSIM Radar: D Delivery, G Ground, T Torre, A Avvicinamento e Partenze, C Controllo d’area (CTR), F Oceanico (FSS). Tocca un badge per aprire la scheda del controllo, come prima.": "On the VATSIM map, controllers are now recognisable by the letter of their position, just like on VATSIM Radar: D Delivery, G Ground, T Tower, A Approach and Departures, C Area control (CTR), F Oceanic (FSS). Tap a badge to open the controller’s card, as before.",
+  "Questo messaggio con le novità: a ogni aggiornamento, alla prima apertura ti mostro cosa è cambiato. Premi “Ho capito” per chiuderlo: non ricompare fino alla prossima versione.": "This what’s-new message: after every update, the first time you open the app I’ll show you what changed. Press “Got it” to close it: it won’t come back until the next version.",
+  "Ho capito": "Got it"
 };
 
   /* Frasi composte con dati variabili (numeri, callsign, codici ICAO,
@@ -6046,7 +6242,8 @@ fr:[
 "et","comme ATC avec l’indicatif","en ligne.","En ligne","Ouvrir les paramètres","Fermer les paramètres","Données IVAO et VATSIM","Thème et langue","Ouvrez les paramètres et saisissez votre VID et votre CID","Bienvenue dans Flight","Saisissez vos données IVAO et VATSIM pour voir vos heures tout de suite. Elles restent enregistrées uniquement sur cet appareil : à la prochaine ouverture, vous les trouverez dans l’engrenage ⚙ en haut à droite, sans qu’on vous les redemande.","Enregistrer et continuer","Passer pour l’instant","Facultative : elle sert à mettre à jour vos heures IVAO en direct et n’est enregistrée que sur cet appareil.",
 "ci-dessus et appuyez sur « Enregistrer et continuer ».",
 "Calques","Calques de la carte","Ouvrir les calques de la carte","Fermer les calques de la carte","Satellite","Plan","Sombre","Relief","Avions","Secteurs ATC","Étiquettes d’indicatif","Frontières des pays","Les fonds Satellite, Plan et Relief du bouton Calques proviennent d’Esri World Imagery, d’OpenStreetMap avec CARTO et d’OpenTopoMap.",
-"OACI ou indicatif, ex. LIRF ou ITY275","Rechercher un aéroport (OACI) ou un avion en ligne (indicatif) sur la carte VATSIM","Rechercher","Suivi de","Arrêter le suivi","◎ Suivre cet avion","◎ Suivi de cet avion — touchez pour arrêter","Avec le champ de recherche sur la carte, vous volez vers un aéroport (code OACI) ou un avion en ligne (indicatif) ; depuis la fiche d'un avion, « Suivre cet avion » garde la carte centrée sur lui à chaque actualisation, jusqu'à ce que vous l'arrêtiez ou déplaciez la carte.","Saisissez un code OACI d'aéroport (ex. LIRF) ou l'indicatif d'un avion en ligne (ex. ITY275).","Météo réelle · METAR et TAF","Lecture des METAR et TAF réels de départ et d'arrivée…","Vent","Visibilité","Phénomènes","Nuages","Température / point de rosée","Dégagé","calme","Météo réelle, pas celle du réseau : METAR et TAF de l'Aviation Weather Center (NOAA), source publique sans clé. Dans le simulateur, la météo peut différer selon ses réglages.","Je n'ai pas pu lire les METAR et TAF réels en ce moment : la source météo n'a répondu ni directement ni via les relais. Réessayez avec « Actualiser maintenant » ; en attendant, les contrôleurs et l'ATIS ci-dessus restent valables."
+"OACI ou indicatif, ex. LIRF ou ITY275","Rechercher un aéroport (OACI) ou un avion en ligne (indicatif) sur la carte VATSIM","Rechercher","Suivi de","Arrêter le suivi","◎ Suivre cet avion","◎ Suivi de cet avion — touchez pour arrêter","Avec le champ de recherche sur la carte, vous volez vers un aéroport (code OACI) ou un avion en ligne (indicatif) ; depuis la fiche d'un avion, « Suivre cet avion » garde la carte centrée sur lui à chaque actualisation, jusqu'à ce que vous l'arrêtiez ou déplaciez la carte.","Saisissez un code OACI d'aéroport (ex. LIRF) ou l'indicatif d'un avion en ligne (ex. ITY275).","Météo réelle · METAR et TAF","Lecture des METAR et TAF réels de départ et d'arrivée…","Vent","Visibilité","Phénomènes","Nuages","Température / point de rosée","Dégagé","calme","Météo réelle, pas celle du réseau : METAR et TAF de l'Aviation Weather Center (NOAA), source publique sans clé. Dans le simulateur, la météo peut différer selon ses réglages.","Je n'ai pas pu lire les METAR et TAF réels en ce moment : la source météo n'a répondu ni directement ni via les relais. Réessayez avec « Actualiser maintenant » ; en attendant, les contrôleurs et l'ATIS ci-dessus restent valables.",
+"Badges ATC : D Clairance · G Sol · T Tour · A Approche et Départs · C Contrôle régional (CTR) · F Océanique (FSS) · A jaune ATIS","Touchez un avion, un secteur ATC, un badge ou son étiquette","Nouveautés de cette version","Sur la carte VATSIM, les contrôleurs se reconnaissent désormais à la lettre de leur position, comme sur VATSIM Radar : D Clairance, G Sol, T Tour, A Approche et Départs, C Contrôle régional (CTR), F Océanique (FSS). Touchez un badge pour ouvrir la fiche du contrôleur, comme avant.","Ce message de nouveautés : après chaque mise à jour, à la première ouverture, je vous montre ce qui a changé. Appuyez sur « Compris » pour le fermer : il ne reviendra pas avant la prochaine version.","Compris"
 ],
 de:[
 "Design","Hell","Dunkel","Gesamtstunden","Gesamte Pilotenstunden · IVAO + VATSIM",
@@ -6194,7 +6391,8 @@ de:[
 "und","als ATC mit Rufzeichen","online.","Online","Einstellungen öffnen","Einstellungen schließen","IVAO- und VATSIM-Daten","Design und Sprache","Öffne die Einstellungen und gib VID und CID ein","Willkommen bei Flight","Gib deine IVAO- und VATSIM-Daten ein, um deine Stunden sofort zu sehen. Sie bleiben nur auf diesem Gerät gespeichert: Beim nächsten Öffnen findest du sie im Zahnrad ⚙ oben rechts, ohne dass du erneut gefragt wirst.","Speichern und weiter","Vorerst überspringen","Optional: Er dient dazu, deine IVAO-Stunden live zu aktualisieren, und wird nur auf diesem Gerät gespeichert.",
 "oben ein und drücke „Speichern und weiter“.",
 "Ebenen","Kartenebenen","Kartenebenen öffnen","Kartenebenen schließen","Satellit","Karte","Dunkel","Gelände","Flugzeuge","ATC-Sektoren","Rufzeichenbeschriftungen","Ländergrenzen","Die Hintergründe Satellit, Karte und Gelände der Schaltfläche Ebenen stammen von Esri World Imagery, OpenStreetMap mit CARTO und OpenTopoMap.",
-"ICAO oder Rufzeichen, z. B. LIRF oder ITY275","Suche einen Flughafen (ICAO) oder ein Online-Flugzeug (Rufzeichen) auf der VATSIM-Karte","Suchen","Du folgst","Nicht mehr folgen","◎ Diesem Flugzeug folgen","◎ Du folgst diesem Flugzeug — tippen zum Stoppen","Mit dem Suchfeld auf der Karte fliegst du zu einem Flughafen (ICAO-Code) oder einem Online-Flugzeug (Rufzeichen); in der Karte eines Flugzeugs hält „Diesem Flugzeug folgen“ die Karte bei jeder Aktualisierung auf ihm zentriert, bis du es stoppst oder die Karte ziehst.","Gib einen ICAO-Flughafencode (z. B. LIRF) oder das Rufzeichen eines Online-Flugzeugs ein (z. B. ITY275).","Echtes Wetter · METAR und TAF","Lese echte METAR und TAF für Abflug und Ankunft…","Wind","Sicht","Wettererscheinungen","Wolken","Temperatur / Taupunkt","Klar","ruhig","Echtes Wetter, nicht das des Netzwerks: METAR und TAF vom Aviation Weather Center (NOAA), öffentliche Quelle ohne Schlüssel. Im Simulator kann das Wetter je nach Einstellungen abweichen.","Ich konnte echte METAR und TAF gerade nicht lesen: Die Wetterquelle hat weder direkt noch über die Relays geantwortet. Versuche es mit „Jetzt aktualisieren“ erneut; die Lotsen und ATIS oben bleiben gültig."
+"ICAO oder Rufzeichen, z. B. LIRF oder ITY275","Suche einen Flughafen (ICAO) oder ein Online-Flugzeug (Rufzeichen) auf der VATSIM-Karte","Suchen","Du folgst","Nicht mehr folgen","◎ Diesem Flugzeug folgen","◎ Du folgst diesem Flugzeug — tippen zum Stoppen","Mit dem Suchfeld auf der Karte fliegst du zu einem Flughafen (ICAO-Code) oder einem Online-Flugzeug (Rufzeichen); in der Karte eines Flugzeugs hält „Diesem Flugzeug folgen“ die Karte bei jeder Aktualisierung auf ihm zentriert, bis du es stoppst oder die Karte ziehst.","Gib einen ICAO-Flughafencode (z. B. LIRF) oder das Rufzeichen eines Online-Flugzeugs ein (z. B. ITY275).","Echtes Wetter · METAR und TAF","Lese echte METAR und TAF für Abflug und Ankunft…","Wind","Sicht","Wettererscheinungen","Wolken","Temperatur / Taupunkt","Klar","ruhig","Echtes Wetter, nicht das des Netzwerks: METAR und TAF vom Aviation Weather Center (NOAA), öffentliche Quelle ohne Schlüssel. Im Simulator kann das Wetter je nach Einstellungen abweichen.","Ich konnte echte METAR und TAF gerade nicht lesen: Die Wetterquelle hat weder direkt noch über die Relays geantwortet. Versuche es mit „Jetzt aktualisieren“ erneut; die Lotsen und ATIS oben bleiben gültig.",
+"ATC-Badges: D Freigabe · G Boden · T Turm · A Anflug und Abflug · C Bezirkskontrolle (CTR) · F Ozeanisch (FSS) · gelbes A ATIS","Tippe auf ein Flugzeug, einen ATC-Sektor, ein Badge oder seine Beschriftung","Neuigkeiten in dieser Version","Auf der VATSIM-Karte erkennt man die Lotsen jetzt am Buchstaben ihrer Position, wie auf VATSIM Radar: D Freigabe, G Boden, T Turm, A Anflug und Abflug, C Bezirkskontrolle (CTR), F Ozeanisch (FSS). Tippe auf ein Badge, um wie bisher die Karte des Lotsen zu öffnen.","Diese Neuigkeiten-Meldung: Nach jedem Update zeige ich dir beim ersten Öffnen, was sich geändert hat. Drücke auf „Verstanden“, um sie zu schließen: Sie kommt erst bei der nächsten Version wieder.","Verstanden"
 ],
 es:[
 "Tema","Claro","Oscuro","Total de horas","Total de horas de piloto · IVAO + VATSIM",
@@ -6342,7 +6540,8 @@ es:[
 "y","como ATC con indicativo","en línea.","En línea","Abrir los ajustes","Cerrar los ajustes","Datos de IVAO y VATSIM","Tema e idioma","Abre los ajustes e introduce tu VID y tu CID","Bienvenido a Flight","Introduce tus datos de IVAO y VATSIM para ver tus horas al instante. Quedan guardados solo en este dispositivo: desde la próxima apertura los encontrarás en el engranaje ⚙ de arriba a la derecha, sin que te los volvamos a pedir.","Guardar y continuar","Saltar por ahora","Opcional: sirve para actualizar tus horas IVAO en vivo y se guarda solo en este dispositivo.",
 "de arriba y pulsa «Guardar y continuar».",
 "Capas","Capas del mapa","Abrir las capas del mapa","Cerrar las capas del mapa","Satélite","Mapa","Oscuro","Relieve","Aviones","Sectores ATC","Etiquetas de indicativo","Fronteras de países","Los fondos Satélite, Mapa y Relieve del botón Capas proceden de Esri World Imagery, OpenStreetMap con CARTO y OpenTopoMap.",
-"OACI o indicativo, ej. LIRF o ITY275","Busca un aeropuerto (OACI) o un avión en línea (indicativo) en el mapa VATSIM","Buscar","Siguiendo a","Dejar de seguirlo","◎ Seguir este avión","◎ Siguiendo este avión — toca para parar","Con el cuadro de búsqueda del mapa vuelas a un aeropuerto (código OACI) o a un avión en línea (indicativo); desde la ficha de un avión, «Seguir este avión» mantiene el mapa centrado en él en cada actualización, hasta que lo detengas o arrastres el mapa.","Escribe un código OACI de aeropuerto (ej. LIRF) o el indicativo de un avión en línea (ej. ITY275).","Tiempo real · METAR y TAF","Leyendo el METAR y el TAF reales de salida y llegada…","Viento","Visibilidad","Fenómenos","Nubes","Temperatura / punto de rocío","Despejado","en calma","Tiempo real, no el de la red: METAR y TAF del Aviation Weather Center (NOAA), fuente pública sin clave. En el simulador el tiempo puede diferir según sus ajustes.","No he podido leer el METAR y el TAF reales en este momento: la fuente meteorológica no ha respondido, ni directamente ni mediante los relés. Inténtalo de nuevo con «Actualizar ahora»; mientras tanto, los controladores y el ATIS de arriba siguen siendo válidos."
+"OACI o indicativo, ej. LIRF o ITY275","Busca un aeropuerto (OACI) o un avión en línea (indicativo) en el mapa VATSIM","Buscar","Siguiendo a","Dejar de seguirlo","◎ Seguir este avión","◎ Siguiendo este avión — toca para parar","Con el cuadro de búsqueda del mapa vuelas a un aeropuerto (código OACI) o a un avión en línea (indicativo); desde la ficha de un avión, «Seguir este avión» mantiene el mapa centrado en él en cada actualización, hasta que lo detengas o arrastres el mapa.","Escribe un código OACI de aeropuerto (ej. LIRF) o el indicativo de un avión en línea (ej. ITY275).","Tiempo real · METAR y TAF","Leyendo el METAR y el TAF reales de salida y llegada…","Viento","Visibilidad","Fenómenos","Nubes","Temperatura / punto de rocío","Despejado","en calma","Tiempo real, no el de la red: METAR y TAF del Aviation Weather Center (NOAA), fuente pública sin clave. En el simulador el tiempo puede diferir según sus ajustes.","No he podido leer el METAR y el TAF reales en este momento: la fuente meteorológica no ha respondido, ni directamente ni mediante los relés. Inténtalo de nuevo con «Actualizar ahora»; mientras tanto, los controladores y el ATIS de arriba siguen siendo válidos.",
+"Insignias ATC: D Autorizaciones · G Tierra · T Torre · A Aproximación y Salidas · C Control de área (CTR) · F Oceánico (FSS) · A amarilla ATIS","Toca un avión, un sector ATC, una insignia o su etiqueta","Novedades de esta versión","En el mapa VATSIM, los controladores ahora se reconocen por la letra de su posición, como en VATSIM Radar: D Autorizaciones, G Tierra, T Torre, A Aproximación y Salidas, C Control de área (CTR), F Oceánico (FSS). Toca una insignia para abrir la ficha del controlador, como antes.","Este mensaje de novedades: tras cada actualización, la primera vez que abras la app te mostraré qué ha cambiado. Pulsa «Entendido» para cerrarlo: no volverá hasta la próxima versión.","Entendido"
 ],
 pt:[
 "Tema","Claro","Escuro","Total de horas","Total de horas de piloto · IVAO + VATSIM",
@@ -6490,7 +6689,8 @@ pt:[
 "e","como ATC com indicativo","online.","Online","Abrir as definições","Fechar as definições","Dados IVAO e VATSIM","Tema e idioma","Abra as definições e insira o VID e o CID","Bem-vindo ao Flight","Insira os seus dados IVAO e VATSIM para ver as suas horas de imediato. Ficam guardados apenas neste dispositivo: a partir da próxima abertura encontra-os na engrenagem ⚙ no canto superior direito, sem lhos pedirmos de novo.","Guardar e continuar","Saltar por agora","Opcional: serve para atualizar as suas horas IVAO em direto e fica guardada apenas neste dispositivo.",
 "acima e prima «Guardar e continuar».",
 "Camadas","Camadas do mapa","Abrir as camadas do mapa","Fechar as camadas do mapa","Satélite","Mapa","Escuro","Relevo","Aviões","Setores ATC","Rótulos de indicativo","Fronteiras dos países","Os fundos Satélite, Mapa e Relevo do botão Camadas vêm de Esri World Imagery, OpenStreetMap com CARTO e OpenTopoMap.",
-"ICAO ou indicativo, ex. LIRF ou ITY275","Procure um aeroporto (ICAO) ou um avião online (indicativo) no mapa VATSIM","Procurar","A seguir","Parar de seguir","◎ Seguir este avião","◎ A seguir este avião — toque para parar","Com a caixa de pesquisa no mapa, voa até um aeroporto (código ICAO) ou um avião online (indicativo); na ficha de um avião, «Seguir este avião» mantém o mapa centrado nele a cada atualização, até parar ou arrastar o mapa.","Escreva um código ICAO de aeroporto (ex. LIRF) ou o indicativo de um avião online (ex. ITY275).","Meteorologia real · METAR e TAF","A ler o METAR e o TAF reais de partida e chegada…","Vento","Visibilidade","Fenómenos","Nuvens","Temperatura / ponto de orvalho","Limpo","calmo","Meteorologia real, não a da rede: METAR e TAF do Aviation Weather Center (NOAA), fonte pública sem chave. No simulador, o tempo pode diferir conforme as definições.","Não consegui ler o METAR e o TAF reais neste momento: a fonte meteorológica não respondeu, nem diretamente nem pelos relés. Tente novamente com «Atualizar agora»; entretanto, os controladores e o ATIS acima continuam válidos."
+"ICAO ou indicativo, ex. LIRF ou ITY275","Procure um aeroporto (ICAO) ou um avião online (indicativo) no mapa VATSIM","Procurar","A seguir","Parar de seguir","◎ Seguir este avião","◎ A seguir este avião — toque para parar","Com a caixa de pesquisa no mapa, voa até um aeroporto (código ICAO) ou um avião online (indicativo); na ficha de um avião, «Seguir este avião» mantém o mapa centrado nele a cada atualização, até parar ou arrastar o mapa.","Escreva um código ICAO de aeroporto (ex. LIRF) ou o indicativo de um avião online (ex. ITY275).","Meteorologia real · METAR e TAF","A ler o METAR e o TAF reais de partida e chegada…","Vento","Visibilidade","Fenómenos","Nuvens","Temperatura / ponto de orvalho","Limpo","calmo","Meteorologia real, não a da rede: METAR e TAF do Aviation Weather Center (NOAA), fonte pública sem chave. No simulador, o tempo pode diferir conforme as definições.","Não consegui ler o METAR e o TAF reais neste momento: a fonte meteorológica não respondeu, nem diretamente nem pelos relés. Tente novamente com «Atualizar agora»; entretanto, os controladores e o ATIS acima continuam válidos.",
+"Distintivos ATC: D Autorizações · G Solo · T Torre · A Aproximação e Partidas · C Controlo de área (CTR) · F Oceânico (FSS) · A amarelo ATIS","Toque num avião, num setor ATC, num distintivo ou na sua etiqueta","Novidades desta versão","No mapa VATSIM, os controladores reconhecem-se agora pela letra da posição, como no VATSIM Radar: D Autorizações, G Solo, T Torre, A Aproximação e Partidas, C Controlo de área (CTR), F Oceânico (FSS). Toque num distintivo para abrir a ficha do controlador, como antes.","Esta mensagem de novidades: após cada atualização, na primeira abertura mostro-lhe o que mudou. Prima «Percebi» para a fechar: não volta até à próxima versão.","Percebi"
 ],
 nl:[
 "Thema","Licht","Donker","Totaal uren","Totale pilotenuren · IVAO + VATSIM",
@@ -6638,7 +6838,8 @@ nl:[
 "en","als ATC met roepteken","online.","Online","Instellingen openen","Instellingen sluiten","IVAO- en VATSIM-gegevens","Thema en taal","Open de instellingen en voer je VID en CID in","Welkom bij Flight","Voer je IVAO- en VATSIM-gegevens in om je uren meteen te zien. Ze blijven alleen op dit apparaat bewaard: vanaf de volgende keer dat je de app opent, vind je ze in het tandwiel ⚙ rechtsboven, zonder dat we er opnieuw naar vragen.","Opslaan en doorgaan","Voorlopig overslaan","Optioneel: hiermee worden je IVAO-uren live bijgewerkt en hij wordt alleen op dit apparaat bewaard.",
 "hierboven en druk op “Opslaan en doorgaan”.",
 "Lagen","Kaartlagen","Kaartlagen openen","Kaartlagen sluiten","Satelliet","Kaart","Donker","Terrein","Vliegtuigen","ATC-sectoren","Roepnaamlabels","Landsgrenzen","De achtergronden Satelliet, Kaart en Terrein van de knop Lagen komen van Esri World Imagery, OpenStreetMap met CARTO en OpenTopoMap.",
-"ICAO of callsign, bijv. LIRF of ITY275","Zoek een luchthaven (ICAO) of een online vliegtuig (callsign) op de VATSIM-kaart","Zoek","Je volgt","Stop met volgen","◎ Volg dit vliegtuig","◎ Je volgt dit vliegtuig — tik om te stoppen","Met het zoekveld op de kaart vlieg je naar een luchthaven (ICAO-code) of een online vliegtuig (callsign); via de kaart van een vliegtuig houdt “Volg dit vliegtuig” de kaart bij elke update op hem gecentreerd, tot je stopt of de kaart sleept.","Typ een ICAO-code van een luchthaven (bijv. LIRF) of het callsign van een online vliegtuig (bijv. ITY275).","Echt weer · METAR en TAF","Echt METAR en TAF van vertrek en aankomst lezen…","Wind","Zicht","Weersverschijnselen","Wolken","Temperatuur / dauwpunt","Helder","kalm","Echt weer, niet dat van het netwerk: METAR en TAF van het Aviation Weather Center (NOAA), openbare bron zonder sleutel. In de simulator kan het weer afwijken afhankelijk van de instellingen.","Ik kon het echte METAR en TAF nu niet lezen: de weerbron antwoordde niet, niet direct en niet via de relays. Probeer opnieuw met “Nu vernieuwen”; de verkeersleiders en ATIS hierboven blijven intussen geldig."
+"ICAO of callsign, bijv. LIRF of ITY275","Zoek een luchthaven (ICAO) of een online vliegtuig (callsign) op de VATSIM-kaart","Zoek","Je volgt","Stop met volgen","◎ Volg dit vliegtuig","◎ Je volgt dit vliegtuig — tik om te stoppen","Met het zoekveld op de kaart vlieg je naar een luchthaven (ICAO-code) of een online vliegtuig (callsign); via de kaart van een vliegtuig houdt “Volg dit vliegtuig” de kaart bij elke update op hem gecentreerd, tot je stopt of de kaart sleept.","Typ een ICAO-code van een luchthaven (bijv. LIRF) of het callsign van een online vliegtuig (bijv. ITY275).","Echt weer · METAR en TAF","Echt METAR en TAF van vertrek en aankomst lezen…","Wind","Zicht","Weersverschijnselen","Wolken","Temperatuur / dauwpunt","Helder","kalm","Echt weer, niet dat van het netwerk: METAR en TAF van het Aviation Weather Center (NOAA), openbare bron zonder sleutel. In de simulator kan het weer afwijken afhankelijk van de instellingen.","Ik kon het echte METAR en TAF nu niet lezen: de weerbron antwoordde niet, niet direct en niet via de relays. Probeer opnieuw met “Nu vernieuwen”; de verkeersleiders en ATIS hierboven blijven intussen geldig.",
+"ATC-badges: D Klaring · G Grond · T Toren · A Nadering en Vertrekken · C Gebiedscontrole (CTR) · F Oceanisch (FSS) · gele A ATIS","Tik op een vliegtuig, een ATC-sector, een badge of zijn label","Nieuw in deze versie","Op de VATSIM-kaart herken je verkeersleiders nu aan de letter van hun positie, net als op VATSIM Radar: D Klaring, G Grond, T Toren, A Nadering en Vertrekken, C Gebiedscontrole (CTR), F Oceanisch (FSS). Tik op een badge om de kaart van de verkeersleider te openen, zoals voorheen.","Dit nieuwighedenbericht: na elke update toon ik bij de eerste opening wat er is veranderd. Druk op “Begrepen” om het te sluiten: het komt pas bij de volgende versie terug.","Begrepen"
 ]
 };
 var PATTERN_I18N={
