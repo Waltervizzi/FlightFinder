@@ -81,13 +81,32 @@
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
   /* Colonna di contenuto con una corsia libera a sinistra per i pulsanti
      Eventi e Statistiche: la larghezza utile resta quella di prima. */
-  .wrap{max-width:1240px;margin:0 auto;padding:28px 18px 56px 196px}
+  .wrap{position:relative;max-width:1240px;margin:0 auto;padding:28px 18px 56px 196px}
   .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
   header.intro{margin:6px 0 18px}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:nowrap}
-  /* Spaziatore a sinistra largo quanto l'ingranaggio: la rotta IVAO–VATSIM
-     resta centrata sopra il titolo. */
-  .topbar::before{content:"";flex:none;width:3rem}
+  /* Scritta IVAO/VATSIM centrata rispetto alla pagina: sta in posizione
+     assoluta rispetto a .wrap (larga quanto la pagina, centrata), cosi
+     la corsia sinistra e l'orologio UTC con l'ingranaggio in alto a
+     destra non la spostano. Sotto i 900px va su una riga propria sopra
+     orologio e ingranaggio, sempre centrata sulla pagina. */
+  .topbar{display:flex;align-items:center;justify-content:flex-end;gap:12px 18px;flex-wrap:nowrap}
+  /* Orologio UTC sempre visibile in alto, subito a sinistra
+dell'ingranaggio delle impostazioni (con l'ora locale
+     sotto): serve per eventi, METAR e ATIS senza fare conti. */
+  .utc-clock{flex:none;display:flex;flex-direction:column;justify-content:center;gap:1px;
+    padding:7px 14px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);
+    box-shadow:var(--shadow);line-height:1.25;white-space:nowrap}
+  .utc-main{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.02rem;
+    font-variant-numeric:tabular-nums}
+  .utc-main .utc-lab{color:var(--ivao);letter-spacing:.08em}
+  .utc-sub{color:var(--muted);font-size:.8rem;font-weight:600}
+  .utc-sub .clock-time{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+  @media (max-width:560px){
+    .utc-clock{padding:6px 10px;border-radius:14px}
+    .utc-main{font-size:.92rem}
+    .utc-sub{font-size:.74rem}
+    .topbar .route{letter-spacing:.06em;font-size:.72rem;gap:6px}
+  }
   /* Eventi sopra, Statistiche sotto, sul lato sinistro della pagina:
      colonna fissa nella corsia libera a sinistra del contenuto, all'altezza
      della scheda del totale (appena sotto la scritta Flight Finder), cosi
@@ -111,7 +130,17 @@
     .top-actions{display:none}
   }
   .route{display:flex;align-items:center;gap:10px;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
-  .topbar .route{flex:1 1 160px;min-width:0;justify-content:center}
+  .topbar .route{position:absolute;left:50%;top:61px;transform:translate(-50%,-50%);
+    width:min(380px,calc(100vw - 640px));justify-content:center;pointer-events:none}
+  @media (max-width:900px){
+    .topbar{padding-top:34px}
+    .topbar .route{top:44px;width:min(380px,calc(100vw - 36px))}
+    .topbar .route .dots{display:block}
+  }
+  @media (max-width:720px){
+    .topbar{padding-top:32px}
+    .topbar .route{top:36px}
+  }
   .route .dots{flex:0 1 90px;border-top:2px dashed var(--line);position:relative}
   .gear-btn{position:relative;flex:none;width:3rem;height:3rem;padding:0;border-radius:50%;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow);color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
   .gear-btn svg{width:1.55rem;height:1.55rem;transition:transform .35s ease}
@@ -222,14 +251,8 @@
   .stats-top .st-count{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--muted);white-space:nowrap;font-size:.9rem}
   .stats-note{color:var(--muted);font-size:.9rem;margin:14px 0 0}
   .stats-note.warn{color:var(--warn);font-weight:600}
-  /* Meteo sulla tratta: vento in quota e SIGMET, sotto METAR/TAF. */
-  .enr-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface);margin-top:14px}
-  .enr-rows{display:grid;grid-template-columns:1fr;gap:0;margin-top:4px}
-  .enr-rows .wx-row strong{text-align:right}
-  .enr-sigmet{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:9px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;margin-top:8px}
-  .enr-sigmet .sg-badge{font-family:"IBM Plex Mono",monospace;font-size:.74rem;font-weight:700;letter-spacing:.06em;padding:4px 9px;border-radius:99px;color:var(--warn);border:1.5px solid currentColor;white-space:nowrap}
-  .enr-sigmet .sg-hazard{font-weight:700}
-  .enr-sigmet .sg-meta{color:var(--muted);font-size:.9rem}
+  /* Riga fonti del meteo sulla tratta, dentro la scheda Briefing volo
+     (la sezione separata "Meteo sulla tratta" non c'e piu). */
   .enr-src{color:var(--muted);font-size:.85rem;margin:12px 0 0}
   .welcome-overlay{position:fixed;inset:0;z-index:9100;background:rgba(4,8,20,.6);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
   .welcome-overlay.open{opacity:1;visibility:visible;transition:opacity .28s ease}
@@ -355,6 +378,31 @@
   .verdict.ivao .v-title{color:var(--ivao)} .verdict.vatsim .v-title{color:var(--vatsim)}
   .verdict p{margin:0;color:var(--ink)}
   .verdict .v-score{font-family:"IBM Plex Mono",monospace;font-size:.9rem;color:var(--muted);margin-top:10px}
+  /* Briefing volo completo: compare solo dopo la selezione della tratta,
+     sopra il consiglio. Mette insieme rete consigliata, piste e QNH da
+     ATIS, primo contatto, vento in quota, SIGMET e METAR/TAF completi
+     (che non stanno piu in una sezione separata in fondo). */
+  .briefing{border:2px solid var(--line);background:var(--surface);border-radius:16px;
+    padding:18px;margin:18px 0 14px}
+  .briefing.ivao{border-color:var(--ivao)} .briefing.vatsim{border-color:var(--vatsim)}
+  .briefing-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+  .briefing-head h3{margin:0;font-size:1.3rem;letter-spacing:-.01em}
+  .briefing-head h3 .icao{font-family:"IBM Plex Mono",monospace}
+  .briefing-when{color:var(--muted);font-size:.88rem;font-family:"IBM Plex Mono",monospace}
+  .briefing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .bf-tile{border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:12px 14px;min-width:0}
+  .bf-tile .bf-lab{display:block;color:var(--muted);font-size:.8rem;font-weight:700;
+    letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+  .bf-tile .bf-val{font-weight:700;font-size:1.02rem;overflow-wrap:anywhere}
+  .bf-tile .bf-val .mono{font-family:"IBM Plex Mono",monospace}
+  .bf-tile .bf-sub{display:block;color:var(--muted);font-size:.9rem;margin-top:3px;overflow-wrap:anywhere}
+  .bf-tile .bf-sub .mono{font-family:"IBM Plex Mono",monospace}
+  .bf-tile.ivao{border-top:5px solid var(--ivao)} .bf-tile.vatsim{border-top:5px solid var(--vatsim)}
+  .bf-tile.warn{border-top:5px solid var(--warn)}
+  .briefing .wx-title{margin-top:18px}
+  .briefing-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+  @media (max-width:900px){ .briefing-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .briefing-grid{grid-template-columns:1fr} .briefing{padding:14px} }
   .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .cov{border:1px solid var(--line);border-top:6px solid var(--line);border-radius:14px;padding:16px;background:var(--surface)}
   .cov.ivao{border-top-color:var(--ivao)} .cov.vatsim{border-top-color:var(--vatsim)}
@@ -751,6 +799,10 @@
   <header class="intro">
     <div class="topbar">
       <div class="route"><span>IVAO</span><span class="dots" aria-hidden="true"></span><span>✈</span><span class="dots" aria-hidden="true"></span><span>VATSIM</span></div>
+      <div class="utc-clock" role="timer" aria-label="Ora UTC e ora locale">
+        <span class="utc-main"><span class="utc-lab">UTC</span> <span class="clock-time" id="utcClockTime">--:--:--</span></span>
+        <span class="utc-sub"><span>ora locale</span> <span class="clock-time" id="localClockTime">--:--</span> · <span class="clock-time" id="utcClockDate"></span></span>
+      </div>
       <button type="button" class="gear-btn" id="gearBtn" aria-label="Apri le impostazioni" title="Impostazioni" aria-haspopup="dialog" aria-controls="impostazioni" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span class="gear-dot" aria-hidden="true"></span></button>
     </div>
     <h1>Flight <span class="a">Finder</span></h1>
@@ -941,7 +993,7 @@
         <button type="button" data-fullscreen="wrapVatsimMap">Schermo intero qui</button>
       </div>
       <p class="map-note map-fs-note" id="vatsimFsNote" aria-live="polite" hidden></p>
-      <p class="map-note">I confini dei settori vengono dai dataset pubblici <a href="https://github.com/vatsimnetwork/vatspy-data-project" target="_blank" rel="noopener">VAT-Spy Data Project</a> (FIR e sottosettori CTR) e <a href="https://github.com/vatsimnetwork/simaware-tracon-project" target="_blank" rel="noopener">SimAware TRACON Project</a> (Avvicinamento e Partenze), entrambi CC BY-SA 4.0 — gli stessi che alimentano VATSIM Radar. I confini degli stati in grigio tenue e i nomi delle nazioni vengono da <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (pubblico dominio). Se per una posizione non esiste un confine affidabile, vedi solo il suo marcatore con l’etichetta. Le prenotazioni restano in VATSIM Radar, che non consente l’incorporamento in pagine di terzi: il pulsante qui sopra lo apre a tutto schermo. <span>Le basi Satellite, Stradale e Terreno del pulsante Livelli vengono da Esri World Imagery, OpenStreetMap con CARTO e OpenTopoMap.</span> <span>Il meteo sulla mappa (pulsante Meteo) viene da RainViewer per il radar precipitazioni, Aviation Weather Center per SIGMET e METAR e Open-Meteo per copertura nuvolosa e vento in quota, fonti pubbliche senza chiave: a loro arrivano solo le coordinate delle tile, l’area della mappa o i punti della griglia, mai VID, CID o credenziali.</span></p>
+      <p class="map-note">I confini dei settori vengono dai dataset pubblici <a href="https://github.com/vatsimnetwork/vatspy-data-project" target="_blank" rel="noopener">VAT-Spy Data Project</a> (FIR e sottosettori CTR) e <a href="https://github.com/vatsimnetwork/simaware-tracon-project" target="_blank" rel="noopener">SimAware TRACON Project</a> (Avvicinamento e Partenze), entrambi CC BY-SA 4.0 — gli stessi che alimentano VATSIM Radar. I confini degli stati in grigio tenue e i nomi delle nazioni vengono da <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (pubblico dominio). Se il sottosettore di un CTR non è nel dataset, disegno il FIR intero come VATSIM Radar; se per un CTR o FSS non esiste proprio un confine, disegno un’area approssimata attorno alla sua posizione. Le prenotazioni restano in VATSIM Radar, che non consente l’incorporamento in pagine di terzi: il pulsante qui sopra lo apre a tutto schermo. <span>Le basi Satellite, Stradale e Terreno del pulsante Livelli vengono da Esri World Imagery, OpenStreetMap con CARTO e OpenTopoMap.</span> <span>Il meteo sulla mappa (pulsante Meteo) viene da RainViewer per il radar precipitazioni, Aviation Weather Center per SIGMET e METAR e Open-Meteo per copertura nuvolosa e vento in quota, fonti pubbliche senza chiave: a loro arrivano solo le coordinate delle tile, l’area della mappa o i punti della griglia, mai VID, CID o credenziali.</span></p>
     </div>
     <p class="map-note">Su WebEye, accedendo con il tuo account IVAO sblocchi tutte le funzioni della mappa, ATIS compresi: il login fallo nella scheda sua con il pulsante “Accedi a IVAO WebEye (a tutto schermo)” qui sopra, perché dentro la pagina incorporata resta bloccato e la sessione non si trasferisce nella mappa incorporata.</p>
   </section>
@@ -1031,6 +1083,7 @@
       </div>
       <div class="actions">
         <button type="submit" class="primary" id="routeBtn">Controlla i controlli</button>
+        <button type="button" id="routeBriefingBtn">Briefing volo</button>
         <button type="button" id="routeRefreshBtn">Aggiorna adesso</button>
         <button type="button" class="simbrief-btn" id="routeSimBriefBtn">Genera su SimBrief ↗</button>
       </div>
@@ -1101,6 +1154,7 @@
       <li>Se sei connesso adesso, nelle schede vedi il callsign e da quanto sei online: quella sessione si aggiunge al totale quando la rete la registra.</li>
       <li><strong>Se non sai dove volare</strong> usa “Quanto tempo hai per volare?”: scegli la durata e ti propongo le tratte fattibili in quel tempo con ATC online adesso, ordinate per copertura; la durata è stimata dalla distanza (jet medio, rullaggio incluso, tempi da simulatore), l’ATC è quello vero del momento. Tocca una proposta per vedere subito controlli e ATIS della tratta; con “Prepara per Newsky” copi i dati del volo libero e provi ad aprire l’app ACARS di Newsky (se non si apre, i dati copiati restano pronti da incollare aprendo l’ACARS a mano), poi in Newsky restano da scegliere compagnia e aereo; con “Imposta su SimBrief” apri invece il dispatch SimBrief già compilato con tratta, orario UTC del clic e durata stimata, e lì scegli aereo e compagnia.</li>
       <li><strong>Per scegliere la rete prima di un volo</strong> usa la sezione “Che tratta vuoi volare?”: i controlli cambiano in continuazione, quindi premi “Aggiorna adesso” poco prima di partire. Il consiglio guarda soprattutto Torre e Avvicinamento ai due aeroporti e i CTR delle due zone; il traffico ti dice quanta compagnia trovi. Sotto partenza e arrivo trovi l’ATIS attivo su ciascuna rete, con piste in uso, QNH e testo completo: la lettera ATIS è quella da riportare al primo contatto.</li>
+      <li><strong>Il briefing volo</strong> compare dopo che hai selezionato la tratta (pulsante “Briefing volo”, controllo dei controlli, tratta suggerita o di esempio): rete consigliata, piste e QNH da ATIS, primo contatto, vento in quota, SIGMET e METAR/TAF completi in un’unica scheda, da copiare, preparare per Newsky o generare su SimBrief. L’orologio in alto, accanto all’ingranaggio, mostra sempre l’ora UTC e quella locale.</li>
       <li><strong>Per vedere traffico e controlli sulla mappa</strong> usa le <a href="#mappe">Mappe live</a> appena sotto il totale ore: WebEye IVAO è incorporata e navigabile dentro l’app; per VATSIM trovi la mappa integrata in stile radar, con aerei in volo blu, settori ATC disegnati ed etichette, più il pulsante per aprire VATSIM Radar, che non consente l’incorporamento in altre pagine.</li>
     </ul>
     </details>
@@ -1651,15 +1705,14 @@
      non ricompare fino alla versione successiva. Se è dovuto anche il
      popup del primo avvio, quello va prima e questo segue alla sua
      chiusura, senza mai sovrapporsi. */
-  var APP_VERSION = "1.3.0";
+  var APP_VERSION = "1.3.1";
   var CHANGELOG = {
-    "1.3.0": [
-      "Eventi IVAO e VATSIM in corso e nelle prossime 24 ore, dal pulsante “Eventi”.",
-      "Statistiche personali dal pulsante “Statistiche”: ore per mese, aerei più usati e tratte più volate.",
-      "Meteo sulla tratta e livelli meteo sulla mappa VATSIM dal pulsante “Meteo”: radar precipitazioni, copertura nuvolosa, SIGMET, METAR e vento in quota.",
-      "Badge ATC affiancati come su VATSIM Radar e mappa VATSIM più morbida, con nero meno intenso.",
-      "Durata delle tratte proposte tarata sui tempi del simulatore.",
-      "Pulsante “Genera su SimBrief” anche per la tratta manuale."
+    "1.3.1": [
+      "Briefing volo completo: compare dopo aver selezionato la tratta e raccoglie in un’unica scheda rete consigliata, pista e QNH da ATIS, primo contatto, tempo stimato con vento in quota ed ETA UTC, SIGMET sulla tratta e METAR/TAF completi di partenza e arrivo, con i pulsanti “Copia il briefing”, “Prepara per Newsky” e “Genera su SimBrief”.",
+      "Orologio UTC sempre visibile in alto, a sinistra dell’ingranaggio, con secondi, ora locale e data UTC.",
+      "Scritta IVAO ✈ VATSIM ricentrata in alto.",
+      "Interfaccia più pulita: rimosse le sezioni separate METAR/TAF in fondo e “Meteo sulla tratta”, ora è tutto dentro il briefing volo.",
+      "Settori CTR VATSIM corretti sulla mappa: se il sottosettore manca dal dataset (per esempio in Finlandia) viene disegnata l’intera FIR padre, e quando non c’è un confine noto compare un’area approssimativa traslucida attorno alla posizione del controllo."
     ]
   };
   var CHANGELOG_STORE = "ore-ivao-vatsim-condivisa:changelog-seen";
@@ -3013,6 +3066,409 @@
       "</p>" + scoreLine + "</div>";
   }
 
+  /* ---------- Briefing volo completo ----------
+     Compare SOLO dopo che la tratta è stata selezionata (pulsante
+     "Briefing volo", "Controlla i controlli", "Aggiorna adesso", tratta
+     di esempio, inversione, tratta suggerita o aeroporto di un evento):
+     prima della selezione non occupa spazio e non mostra dati vuoti, e
+     se cambi partenza o arrivo sparisce finché non riselezioni.
+     Mette insieme in un'unica scheda: rete consigliata, pista e QNH da
+     ATIS a partenza e arrivo, primo contatto con frequenza, tempo
+     stimato con vento in quota, SIGMET sulla tratta e METAR/TAF
+     completi di partenza e arrivo (la vecchia sezione METAR/TAF in
+     fondo non c'è più: sta tutta qui dentro). I dati arrivano dalle
+     stesse letture della verifica tratta (controlli/ATIS, meteo reale,
+     meteo sulla tratta) e la scheda si completa man mano che arrivano,
+     dichiarando ciò che manca invece di lasciarlo vuoto in silenzio. */
+  var briefingArmed = false;
+  var briefingState = { key:"", dep:"", arr:"", atc:null, wx:null, enr:null, at:0,
+    newskyText:"", newskyStatus:"", newskyKind:"" };
+  function briefingReset(dep, arr){
+    var key = dep + "-" + arr;
+    if(briefingState.key !== key){
+      briefingState = { key:key, dep:dep, arr:arr, atc:null, wx:null, enr:null, at:0,
+        newskyText:"", newskyStatus:"", newskyKind:"" };
+    }
+  }
+  function paintBriefing(){
+    var el = $("routeBriefing");
+    if(el) el.innerHTML = briefingHTML(briefingState.dep, briefingState.arr);
+  }
+  function briefingRecommended(){
+    var a = briefingState.atc;
+    if(!a || a.error) return null;
+    var iv = a.iv, va = a.va;
+    if(iv && va){
+      if(iv.score === 0 && va.score === 0) return { net:null, kind:"none", iv:iv, va:va };
+      if(Math.abs(iv.score - va.score) < 1) return { net:null, kind:"tie", iv:iv, va:va };
+      var win = iv.score > va.score ? iv : va;
+      return { net:win.net, kind:"win", iv:iv, va:va, win:win };
+    }
+    var only = iv || va;
+    if(only) return { net:only.net, kind:"only", iv:iv, va:va, win:only };
+    return { net:null, kind:"error", iv:null, va:null };
+  }
+  /* ATIS utile al briefing per un aeroporto su una rete: piste, QNH,
+     lettera e frequenza, letti con gli stessi parser della verifica. */
+  function briefingAtis(res, side){
+    if(!res) return null;
+    var stage = side === "dep" ? res.depA : res.arrA;
+    var items = collectAtis(stage.list);
+    if(!items.length) return null;
+    var best = null;
+    items.forEach(function(item){
+      var rwy = parseAtisRunways(item.text, item.kinds);
+      var list = side === "dep"
+        ? (rwy.dep.length ? rwy.dep : rwy.generic)
+        : (rwy.arr.length ? rwy.arr : rwy.generic);
+      var info = { rwy:list, qnh:parseAtisQnh(item.text), code:item.code,
+                   freq:item.freqs[0] || "", net:res.net };
+      if(!best || (info.rwy.length && !best.rwy.length)) best = info;
+    });
+    return best;
+  }
+  function briefingAtisBest(side){
+    var rec = briefingRecommended();
+    var a = briefingState.atc;
+    if(!a || a.error) return null;
+    var first = rec && rec.net ? a[rec.net === "ivao" ? "iv" : "va"] : a.iv;
+    var second = first === a.iv ? a.va : a.iv;
+    var info = briefingAtis(first, side);
+    if(info && info.rwy.length) return info;
+    var other = briefingAtis(second, side);
+    if(other && other.rwy.length) return other;
+    return info || other;
+  }
+  function briefingContact(res, side){
+    if(!res) return null;
+    var stage = side === "dep" ? res.depA : res.arrA;
+    var list = stage.list.filter(function(c){ return c.pos !== "ATIS"; });
+    if(!list.length) return null;
+    if(side === "arr"){
+      var pref = { APP:0, DEP:1, TWR:2, GND:3, DEL:4 };
+      list = list.slice().sort(function(x, y){
+        return (pref[x.pos] != null ? pref[x.pos] : 9) - (pref[y.pos] != null ? pref[y.pos] : 9);
+      });
+    }
+    return list[0];
+  }
+  function bfTile(labelHTML, valHTML, subHTML, cls){
+    return '<div class="bf-tile' + (cls ? " " + cls : "") + '">' +
+      '<span class="bf-lab">' + labelHTML + "</span>" +
+      '<span class="bf-val">' + valHTML + "</span>" +
+      (subHTML ? '<span class="bf-sub">' + subHTML + "</span>" : "") + "</div>";
+  }
+  function briefingAirportTile(side, icao){
+    var lab = (side === "dep" ? "<span>Partenza</span>" : "<span>Arrivo</span>") +
+      ' · <span class="icao">' + esc(icao) + "</span>";
+    var atc = briefingState.atc;
+    var info = briefingAtisBest(side);
+    var wxSide = briefingState.wx && !briefingState.wx.error
+      ? briefingState.wx[side] : null;
+    var metar = wxSide ? wxSide.metar : null;
+    var decoded = metar && metar.raw ? decodeMetar(metar.raw) : null;
+    var val, subs = [];
+    if(!atc){
+      val = "<span>in lettura…</span>";
+    } else if(atc.error || (!atc.iv && !atc.va)){
+      val = "<span>Non disponibile</span>";
+    } else if(info && info.rwy.length){
+      val = "<span>" + (side === "dep" ? "Pista di decollo" : "Pista di atterraggio") +
+        '</span> <span class="mono">' + esc(info.rwy.join(" · ")) + "</span>";
+    } else if(info){
+      val = "<span>Pista non indicata nell’ATIS</span>";
+    } else {
+      val = "<span>ATIS non attivo a questo aeroporto</span>";
+    }
+    if(info){
+      var atisBits = [];
+      if(info.code) atisBits.push("ATIS " + info.code);
+      if(info.freq) atisBits.push(info.freq);
+      atisBits.push(info.net === "ivao" ? "IVAO" : "VATSIM");
+      subs.push('<span class="mono">' + esc(atisBits.join(" · ")) + "</span>");
+      if(info.qnh) subs.push('<span class="mono">' + esc(info.qnh) + "</span>");
+    }
+    if(decoded && decoded.wind)
+      subs.push("<span>Vento</span> " + esc(decoded.wind) +
+        (metar.fltCat ? ' · <span class="mono">' + esc(String(metar.fltCat).toUpperCase()) + "</span>" : ""));
+    else if(!briefingState.wx)
+      subs.push("<span>METAR</span> <span>in lettura…</span>");
+    return bfTile(lab, val, subs.join("<br>"), info ? info.net : "");
+  }
+  function briefingHTML(dep, arr){
+    if(!briefingArmed || !dep || !arr) return "";
+    var rec = briefingRecommended();
+    var atc = briefingState.atc, enr = briefingState.enr;
+    var cls = rec && rec.net ? " " + rec.net : "";
+    var when = briefingState.at
+      ? '<span class="briefing-when"><span>aggiornato alle</span> ' +
+        esc(wxUtcHM(new Date(briefingState.at).toISOString())) + " UTC</span>" : "";
+    var tiles = "";
+    /* Rete consigliata */
+    var netVal, netSub = "";
+    if(!atc){
+      netVal = "<span>Controllo in corso…</span>";
+    } else if(atc.error || !rec || rec.kind === "error"){
+      netVal = "<span>Non riesco a leggere i controlli</span>";
+    } else if(rec.kind === "win"){
+      netVal = "<span>Consiglio: vola su " + (rec.net === "ivao" ? "IVAO" : "VATSIM") + "</span>";
+      netSub = esc(fmtPoints(rec.iv.score)) + " <span>punti</span> IVAO · " +
+        esc(fmtPoints(rec.va.score)) + " <span>punti</span> VATSIM";
+    } else if(rec.kind === "only"){
+      netVal = "<span>Dati solo da " + (rec.net === "ivao" ? "IVAO" : "VATSIM") + "</span>";
+      netSub = esc(fmtPoints(rec.win.score)) + " <span>punti</span>";
+    } else if(rec.kind === "tie"){
+      netVal = "<span>Pari: copertura equivalente</span>";
+      netSub = esc(fmtPoints(rec.iv.score)) + " <span>punti</span> IVAO · " +
+        esc(fmtPoints(rec.va.score)) + " <span>punti</span> VATSIM";
+    } else {
+      netVal = "<span>Nessun controllo su nessuna delle due reti</span>";
+      netSub = '<span class="mono">UNICOM 122.800</span>';
+    }
+    tiles += bfTile("<span>Rete consigliata</span>", netVal, netSub, rec && rec.net ? rec.net : "");
+    /* Partenza e arrivo: pista, QNH, ATIS, vento METAR */
+    tiles += briefingAirportTile("dep", dep);
+    tiles += briefingAirportTile("arr", arr);
+    /* Primo contatto e frequenza all'arrivo */
+    var contactVal, contactSub = "";
+    if(!atc){
+      contactVal = "<span>in lettura…</span>";
+    } else if(atc.error || (!atc.iv && !atc.va)){
+      contactVal = "<span>Non disponibile</span>";
+    } else {
+      var res = rec && rec.net ? atc[rec.net === "ivao" ? "iv" : "va"] : (atc.iv || atc.va);
+      var depC = briefingContact(res, "dep");
+      var arrC = briefingContact(res, "arr");
+      if(depC){
+        contactVal = '<span class="mono">' + esc(depC.callsign) + "</span>" +
+          (fmtFreq(depC.freq) ? ' · <span class="mono">' + esc(fmtFreq(depC.freq)) + "</span>" : "");
+        contactSub = "<span>" + esc(POS_LABEL[depC.pos] || depC.pos) + "</span> · " +
+          (res.net === "ivao" ? "IVAO" : "VATSIM");
+      } else {
+        contactVal = '<span class="mono">UNICOM 122.800</span>';
+        contactSub = "<span>Nessun controllo online</span> · " + (res.net === "ivao" ? "IVAO" : "VATSIM");
+      }
+      if(arrC){
+        contactSub += "<br><span>Arrivo</span> " + '<span class="mono">' + esc(arrC.callsign) + "</span>" +
+          (fmtFreq(arrC.freq) ? ' · <span class="mono">' + esc(fmtFreq(arrC.freq)) + "</span>" : "");
+      }
+    }
+    tiles += bfTile("<span>Primo contatto</span>", contactVal, contactSub, "");
+    /* Tempo stimato, vento in quota, ETA */
+    var timeVal, timeSub = "";
+    if(!enr){
+      timeVal = "<span>in lettura…</span>";
+    } else if(enr.nm == null){
+      timeVal = "<span>Non disponibile</span>";
+    } else {
+      var mins = enr.wind ? enr.wind.corrected : enr.base;
+      timeVal = esc(fmtDur(mins));
+      var bits = [];
+      bits.push('<span class="mono">' + Math.round(enr.nm) + " nm</span>");
+      if(enr.wind){
+        bits.push("<span>Vento in quota (FL350 circa)</span> " +
+          '<span class="mono">' + esc(enr.wind.dirTxt) + "</span> · " +
+          "<span>media lungo la tratta</span>");
+        bits.push("<span>Componente sulla tratta</span> <span>" +
+          esc(enr.wind.compTxt) + "</span>");
+        bits.push("<span>con questo vento</span> · <span>senza vento</span> " +
+          esc(fmtDur(enr.base)));
+      } else {
+        bits.push("<span>Vento in quota non disponibile in questo momento.</span>");
+      }
+      var eta = new Date(Date.now() + mins * 60000);
+      bits.push("<span>ETA stimata (UTC)</span> " +
+        '<span class="mono">' + esc(wxUtcHM(eta.toISOString())) + " UTC</span>");
+      timeSub = bits.join("<br>");
+    }
+    tiles += bfTile("<span>Tempo stimato</span>", timeVal, timeSub, "");
+    /* SIGMET sulla tratta */
+    var sigVal, sigSub = "", sigCls = "";
+    if(!enr){
+      sigVal = "<span>in lettura…</span>";
+    } else if(!enr.sigOk){
+      sigVal = "<span>SIGMET non letti in questo momento.</span>";
+    } else if(!enr.hits || !enr.hits.length){
+      sigVal = "<span>Nessun SIGMET attivo sulla tratta.</span>";
+    } else {
+      sigCls = "warn";
+      sigVal = enr.hits.length === 1
+        ? "<span>1 SIGMET attivo sulla tratta</span>"
+        : "<span>" + enr.hits.length + " SIGMET attivi sulla tratta</span>";
+      sigSub = enr.hits.slice(0, 4).map(function(h){
+        return "<span>" + esc(h.hazard) + "</span>" +
+          (h.meta ? ' · <span class="mono">' + esc(h.meta) + "</span>" : "");
+      }).join("<br>") +
+      (enr.hits.length > 4
+        ? '<br><span>+' + (enr.hits.length - 4) + " altri</span>" : "");
+    }
+    tiles += bfTile("<span>SIGMET sulla tratta</span>", sigVal, sigSub, sigCls);
+    var enrSrc = enr && enr.nm != null && (enr.wind || enr.sigOk)
+      ? '<p class="enr-src">Stima da Open-Meteo (vento a 250 hPa) e SIGMET Aviation Weather Center: fonti pubbliche senza chiave.</p>'
+      : "";
+    var estMin = enr && enr.nm != null
+      ? Math.round(enr.wind ? enr.wind.corrected : enr.base) : null;
+    return '<div class="briefing' + cls + '" id="briefingCard">' +
+      '<div class="briefing-head"><h3><span>Briefing volo</span> · <span class="icao">' +
+        esc(dep) + " → " + esc(arr) + "</span></h3>" + when + "</div>" +
+      '<div class="briefing-grid">' + tiles + "</div>" + enrSrc +
+      '<div id="routeWx">' + routeWxHTML(dep, arr) + "</div>" +
+      '<div class="briefing-actions">' +
+        '<button type="button" id="briefingCopyBtn">Copia il briefing</button>' +
+        '<button type="button" class="newsky-btn" id="briefingNewskyBtn" data-dep="' +
+          esc(dep) + '" data-arr="' + esc(arr) + '"' +
+          (estMin ? ' data-est="' + estMin + '"' : "") +
+          (rec && rec.net ? ' data-net="' + rec.net + '"' : "") +
+          ' aria-label="Prepara per Newsky la tratta ' + esc(dep) + " verso " + esc(arr) +
+          ': copia i dati del volo libero e prova ad aprire l’app ACARS">Prepara per Newsky ↗</button>' +
+        '<button type="button" class="simbrief-btn" id="briefingSimBriefBtn">Genera su SimBrief ↗</button>' +
+        '<span class="briefing-when" id="briefingCopyStatus" aria-live="polite"></span>' +
+      "</div>" +
+      '<p class="prep-status' + (briefingState.newskyKind ? " " + briefingState.newskyKind : "") +
+        '" aria-live="polite"' + (briefingState.newskyStatus ? "" : " hidden") + ">" +
+        esc(briefingState.newskyStatus) + "</p>" +
+      '<div class="prep-fallback"' + (briefingState.newskyText ? "" : " hidden") + ">" +
+        '<label for="briefingNewskyData">Dati per Newsky da inserire a mano nell’app ACARS</label>' +
+        '<textarea id="briefingNewskyData" readonly>' + esc(briefingState.newskyText) +
+        "</textarea></div></div>";
+  }
+  function briefingText(){
+    var dep = briefingState.dep, arr = briefingState.arr;
+    var rec = briefingRecommended();
+    var lines = ["Briefing volo " + dep + " → " + arr +
+      (briefingState.at ? " · " + wxUtcHM(new Date(briefingState.at).toISOString()) + " UTC" : "")];
+    if(rec && rec.kind === "win") lines.push("Consiglio: vola su " + (rec.net === "ivao" ? "IVAO" : "VATSIM"));
+    else if(rec && rec.kind === "tie") lines.push("Pari: copertura equivalente");
+    else if(rec && rec.kind === "none") lines.push("Nessun controllo su nessuna delle due reti (UNICOM 122.800)");
+    else if(rec && rec.kind === "only") lines.push("Dati solo da " + (rec.net === "ivao" ? "IVAO" : "VATSIM"));
+    [["dep", dep], ["arr", arr]].forEach(function(pair){
+      var info = briefingAtisBest(pair[0]);
+      var bits = [pair[1]];
+      if(info && info.rwy.length)
+        bits.push((pair[0] === "dep" ? "pista di decollo " : "pista di atterraggio ") + info.rwy.join(" · "));
+      else if(info) bits.push("pista non indicata nell’ATIS");
+      else bits.push("ATIS non attivo");
+      if(info && info.code) bits.push("ATIS " + info.code);
+      if(info && info.freq) bits.push(info.freq);
+      if(info && info.qnh) bits.push(info.qnh);
+      if(info) bits.push(info.net === "ivao" ? "IVAO" : "VATSIM");
+      lines.push(bits.join(" · "));
+    });
+    var atc = briefingState.atc;
+    if(atc && !atc.error && (atc.iv || atc.va)){
+      var res = rec && rec.net ? atc[rec.net === "ivao" ? "iv" : "va"] : (atc.iv || atc.va);
+      var depC = briefingContact(res, "dep"), arrC = briefingContact(res, "arr");
+      lines.push("Primo contatto: " + (depC
+        ? depC.callsign + (fmtFreq(depC.freq) ? " " + fmtFreq(depC.freq) : "")
+        : "UNICOM 122.800"));
+      if(arrC) lines.push("Arrivo: " + arrC.callsign + (fmtFreq(arrC.freq) ? " " + fmtFreq(arrC.freq) : ""));
+    }
+    var enr = briefingState.enr;
+    if(enr && enr.nm != null){
+      var mins = enr.wind ? enr.wind.corrected : enr.base;
+      lines.push("Tempo stimato: " + fmtDur(mins) + " · " + Math.round(enr.nm) + " nm" +
+        (enr.wind ? " · vento in quota " + enr.wind.dirTxt + " · " + enr.wind.compTxt +
+          " (senza vento " + fmtDur(enr.base) + ")" : "") +
+        " · ETA " + wxUtcHM(new Date(Date.now() + mins * 60000).toISOString()) + " UTC");
+    }
+    if(enr && enr.sigOk){
+      lines.push(enr.hits && enr.hits.length
+        ? "SIGMET: " + enr.hits.map(function(h){ return h.hazard + (h.meta ? " (" + h.meta + ")" : ""); }).join("; ")
+        : "SIGMET: nessuno attivo sulla tratta");
+    }
+    var wx = briefingState.wx;
+    if(wx && !wx.error){
+      [["dep", dep], ["arr", arr]].forEach(function(pair){
+        var side = wx[pair[0]];
+        if(side && side.metar && side.metar.raw) lines.push(side.metar.raw);
+        if(side && side.taf && side.taf.raw) lines.push(side.taf.raw);
+      });
+    }
+    return lines.join("\n");
+  }
+  function copyBriefing(btn){
+    var text = briefingText();
+    function done(){
+      var st = $("briefingCopyStatus");
+      if(st) st.textContent = "Briefing copiato: incollalo dove vuoi.";
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){
+        var st = $("briefingCopyStatus");
+        if(st) st.textContent = text;
+      }
+      document.body.removeChild(ta);
+    }
+  }
+  /* "Prepara per Newsky" dal briefing: stessa copia dati e apertura ACARS
+     delle tratte proposte, con la rete consigliata e il tempo stimato del
+     briefing (vento in quota incluso se gia letto); se il tempo non e
+     ancora arrivato, lo stimo dalla distanza come per SimBrief manuale. */
+  function prepareBriefingNewsky(btn){
+    if(btn.disabled) return;
+    var rec = briefingRecommended();
+    if(rec && rec.net) btn.setAttribute("data-net", rec.net);
+    else btn.removeAttribute("data-net");
+    var enr = briefingState.enr;
+    if(enr && enr.nm != null){
+      btn.setAttribute("data-est",
+        Math.round(enr.wind ? enr.wind.corrected : enr.base));
+      prepareNewsky(btn);
+      return;
+    }
+    if(btn.getAttribute("data-est")){ prepareNewsky(btn); return; }
+    var dep = briefingState.dep, arr = briefingState.arr;
+    btn.disabled = true;
+    btn.textContent = "Preparo Newsky…";
+    loadAirports().then(function(data){
+      var a = data[dep], b = data[arr];
+      btn.disabled = false;
+      btn.textContent = "Prepara per Newsky ↗";
+      if(!a || !b){
+        setPrepStatus(prepParts(btn), "Non trovo " + (!a ? dep : arr) +
+          " nel dataset degli aeroporti: controlla il codice ICAO.", "warn");
+        return;
+      }
+      btn.setAttribute("data-est",
+        Math.max(1, Math.round(estimateBlockMin(distNm(a, b)))));
+      prepareNewsky(btn);
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "Prepara per Newsky ↗";
+      setPrepStatus(prepParts(btn),
+        "Non riesco a leggere il dataset degli aeroporti: senza coordinate non posso stimare la durata per Newsky.",
+        "warn");
+    });
+  }
+  $("routeResult").addEventListener("click", function(ev){
+    var copyBtn = ev.target.closest ? ev.target.closest("#briefingCopyBtn") : null;
+    if(copyBtn){ copyBriefing(copyBtn); return; }
+    var nsBtn = ev.target.closest ? ev.target.closest("#briefingNewskyBtn") : null;
+    if(nsBtn){ prepareBriefingNewsky(nsBtn); return; }
+    var sbBtn = ev.target.closest ? ev.target.closest("#briefingSimBriefBtn") : null;
+    if(sbBtn){ $("routeSimBriefBtn").click(); }
+  });
+  /* Se cambi partenza o arrivo, il briefing della vecchia tratta sparisce:
+     ricompare solo riselezionando la tratta. */
+  ["depIcao", "arrIcao"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      if(!briefingArmed) return;
+      var dep = $("depIcao").value.toUpperCase().replace(/[^A-Z]/g, "");
+      var arr = $("arrIcao").value.toUpperCase().replace(/[^A-Z]/g, "");
+      if(dep + "-" + arr !== briefingState.key){
+        briefingArmed = false;
+        paintBriefing();
+      }
+    });
+  });
+
   function setRouteStatus(msg, isErr){
     var el = $("routeStatus");
     el.textContent = msg || "";
@@ -3195,8 +3651,13 @@
     function paint(html){
       if(routeWx.token !== token) return;
       routeWx.html = html;
-      var el = $("routeWx");
-      if(el) el.innerHTML = html;
+      /* METAR/TAF stanno dentro il briefing: ridisegno la scheda intera
+         (riquadri + meteo), se la tratta è stata selezionata. */
+      if(briefingArmed && briefingState.key === key) paintBriefing();
+      else {
+        var el = $("routeWx");
+        if(el) el.innerHTML = html;
+      }
     }
     var ids = encodeURIComponent(dep + "," + arr);
     var metarP = fetchWxJson("https://aviationweather.gov/api/data/metar?ids=" + ids + "&format=json")
@@ -3237,6 +3698,12 @@
                     wxUtcDayHM(new Date(t.validTimeTo * 1000).toISOString());
           return { raw:t.rawTAF, when:wxUtcHM(t.issueTime || t.bulletinTime), valid:valid };
         }
+        if(briefingState.key === key){
+          briefingState.wx = {
+            dep:{ metar:metarOf(dep), taf:tafOf(dep) },
+            arr:{ metar:metarOf(arr), taf:tafOf(arr) }
+          };
+        }
         paint('<h3 class="wx-title">Meteo reale · METAR e TAF</h3>' +
           '<div class="wx-grid">' +
           wxCardHTML("Partenza", dep, metarOf(dep), tafOf(dep), !res[0].ok, !res[1].ok) +
@@ -3244,6 +3711,7 @@
           "</div>");
       });
     }).catch(function(){
+      if(briefingState.key === key) briefingState.wx = { error:true };
       paint('<h3 class="wx-title">Meteo reale · METAR e TAF</h3>' +
         '<p class="wx-none">Non sono riuscito a leggere METAR e TAF reali in questo momento: la fonte meteo non ha risposto, né direttamente né dai relay. Riprova con “Aggiorna adesso”; intanto controlli e ATIS qui sopra restano validi.</p>');
     });
@@ -3264,16 +3732,16 @@
     }
     if(routeBusy) return;
     routeBusy = true;
+    briefingReset(dep, arr);
     var btn = $("routeBtn");
     btn.disabled = true; btn.textContent = "Controllo le due reti…";
     setRouteStatus("Sto leggendo i controlli online su IVAO e VATSIM per " + dep + " → " + arr + "…");
     startRouteWx(dep, arr);
     startRouteEnroute(dep, arr);
-    $("routeResult").innerHTML = '<div class="verdict"><p class="v-title">Controllo in corso…</p>' +
+    $("routeResult").innerHTML = '<div id="routeBriefing">' + briefingHTML(dep, arr) + "</div>" +
+      '<div class="verdict"><p class="v-title">Controllo in corso…</p>' +
       "<p>Sto interrogando i feed live di IVAO e VATSIM per " + esc(airportLabel(dep)) + " → " +
-      esc(airportLabel(arr)) + ". Se una rete è lenta può volerci qualche secondo: qui sotto comparirà il consiglio, oppure un errore chiaro con il pulsante per riprovare.</p></div>" +
-      '<div id="routeWx">' + routeWxHTML(dep, arr) + "</div>" +
-      '<div id="routeEnroute">' + routeEnrouteHTML(dep, arr) + "</div>";
+      esc(airportLabel(arr)) + ". Se una rete è lenta può volerci qualche secondo: qui sotto comparirà il consiglio, oppure un errore chiaro con il pulsante per riprovare.</p></div>";
     Promise.resolve()
       .then(function(){ return Promise.all([settle(getFeed("ivao", force)), settle(getFeed("vatsim", force))]); })
       .then(function(res){
@@ -3281,6 +3749,10 @@
       btn.disabled = false; btn.textContent = "Controlla i controlli";
       var iv = res[0].ok ? analyzeRoute("ivao", res[0].value, dep, arr) : null;
       var va = res[1].ok ? analyzeRoute("vatsim", res[1].value, dep, arr) : null;
+      if(briefingState.key === dep + "-" + arr){
+        briefingState.atc = { iv:iv, va:va };
+        briefingState.at = Date.now();
+      }
       var now = new Date().toLocaleTimeString((window.FF_LOCALE || "it-IT"),{hour:"2-digit",minute:"2-digit",second:"2-digit"});
       if(!iv && !va){
         setRouteStatus("Controllo tentato alle " + now + " per " + airportLabel(dep) + " → " + airportLabel(arr) +
@@ -3292,36 +3764,50 @@
         setRouteStatus("Controlli letti alle " + now + " per " + airportLabel(dep) + " → " + airportLabel(arr) +
           ". Possono connettersi o scollegarsi in qualsiasi momento: aggiorna prima di partire.");
       }
-      $("routeResult").innerHTML = verdictHTML(iv, va, dep, arr) +
+      $("routeResult").innerHTML = '<div id="routeBriefing">' + briefingHTML(dep, arr) + "</div>" +
+        verdictHTML(iv, va, dep, arr) +
         '<div class="compare">' +
         (iv ? coverageHTML(iv, dep, arr)
             : '<div class="cov ivao"><div class="cov-head"><h3>IVAO</h3></div><p class="stage-empty">Non sono riuscito a leggere i controlli IVAO in questo momento.</p></div>') +
         (va ? coverageHTML(va, dep, arr)
             : '<div class="cov vatsim"><div class="cov-head"><h3>VATSIM</h3></div><p class="stage-empty">Non sono riuscito a leggere i controlli VATSIM in questo momento.</p></div>') +
-        '</div><div id="routeWx">' + routeWxHTML(dep, arr) + "</div>" +
-      '<div id="routeEnroute">' + routeEnrouteHTML(dep, arr) + "</div>";
+        '</div>';
     }).catch(function(){
       routeBusy = false;
+      if(briefingState.key === dep + "-" + arr) briefingState.atc = { error:true };
       btn.disabled = false; btn.textContent = "Controlla i controlli";
       setRouteStatus("Il controllo tratta si è interrotto per un errore imprevisto.", true);
-      $("routeResult").innerHTML = '<div class="verdict"><p class="v-title">Controllo non riuscito</p>' +
+      $("routeResult").innerHTML = '<div id="routeBriefing">' + briefingHTML(dep, arr) + "</div>" +
+        '<div class="verdict"><p class="v-title">Controllo non riuscito</p>' +
         "<p>Qualcosa è andato storto leggendo i controlli di " + esc(dep) + " → " + esc(arr) +
         ". Premi “Aggiorna adesso” per riprovare; se continua, guarda le " +
-        '<a href="#mappe">Mappe live qui sopra</a>, WebEye IVAO e mappa live VATSIM.</p></div>' +
-        '<div id="routeWx">' + routeWxHTML(dep, arr) + "</div>" +
-      '<div id="routeEnroute">' + routeEnrouteHTML(dep, arr) + "</div>";
+        '<a href="#mappe">Mappe live qui sopra</a>, WebEye IVAO e mappa live VATSIM.</p></div>';
     });
   }
 
   $("routeForm").addEventListener("submit", function(ev){
     ev.preventDefault();
+    briefingArmed = true;
     checkRoute(false);
   });
-  $("routeRefreshBtn").addEventListener("click", function(){ checkRoute(true); });
+  $("routeRefreshBtn").addEventListener("click", function(){
+    briefingArmed = true;
+    checkRoute(true);
+  });
+  $("routeBriefingBtn").addEventListener("click", function(){
+    briefingArmed = true;
+    checkRoute(true);
+    /* Se il controllo era gia in corso, mostro subito la scheda e ci
+       porto lo sguardo; altrimenti la porta il nuovo controllo. */
+    paintBriefing();
+    var card = $("briefingCard") || $("routeResult");
+    if(card) card.scrollIntoView({ behavior:"smooth", block:"start" });
+  });
   $("swapBtn").addEventListener("click", function(){
     var dep = $("depIcao").value;
     $("depIcao").value = $("arrIcao").value;
     $("arrIcao").value = dep;
+    briefingArmed = true;
     checkRoute(false);
   });
   ["depIcao","arrIcao"].forEach(function(id){
@@ -3333,6 +3819,7 @@
     chip.addEventListener("click", function(){
       $("depIcao").value = chip.getAttribute("data-dep");
       $("arrIcao").value = chip.getAttribute("data-arr");
+      briefingArmed = true;
       checkRoute(false);
     });
   });
@@ -3618,6 +4105,7 @@
     refreshRouteSimBriefBtn();
     closeMenu(false);
     $("tratta").scrollIntoView({ behavior:"smooth", block:"start" });
+    briefingArmed = true;
     checkRoute(false);
   });
 
@@ -4039,20 +4527,17 @@
     box.innerHTML = html;
   }
 
-  /* ---------- Meteo sulla tratta: vento in quota e SIGMET ----------
+  /* ---------- Meteo sulla tratta nel briefing: vento e SIGMET ----------
      Vento a 250 hPa (FL350 circa) da Open-Meteo, fonte pubblica senza
      chiave con CORS aperto: campiono 5 punti sulla rotta, media vettoriale
      e componente a favore/contraria rispetto alla prua, con tempo stimato
      corretto. SIGMET internazionali dall'Aviation Weather Center (stessi
      relay del METAR, nessuna credenziale): quelli attivi il cui poligono
      incrocia la rotta. Tutto dichiarato come stima; se le fonti tacciono,
-     un messaggio breve e la verifica tratta resta valida. */
-  var routeEnr = { key:"", html:"", token:0 };
-  function routeEnrouteHTML(dep, arr){
-    if(routeEnr.key === dep + "-" + arr && routeEnr.html) return routeEnr.html;
-    return '<div class="enr-card"><h3 class="wx-title" style="margin-top:0">Meteo sulla tratta</h3>' +
-      '<p class="wx-none">Leggo il meteo sulla tratta…</p></div>';
-  }
+     le schede del briefing lo dicono e la verifica tratta resta valida.
+     Niente sezione separata: i dati compaiono solo nella scheda Briefing
+     volo, dopo la selezione della tratta. */
+  var routeEnr = { key:"", token:0 };
   function gcPoint(a, b, t){
     var rad = Math.PI / 180;
     var la1 = a[0] * rad, lo1 = a[1] * rad, la2 = b[0] * rad, lo2 = b[1] * rad;
@@ -4091,18 +4576,18 @@
     DS:"Tempesta di polvere", SS:"Tempesta di sabbia" };
   function startRouteEnroute(dep, arr){
     var key = dep + "-" + arr, token = ++routeEnr.token;
-    if(routeEnr.key !== key) routeEnr.html = "";
     routeEnr.key = key;
-    routeEnr.html = routeEnrouteHTML(dep, arr);
-    function paint(html){
+    function paint(){
       if(routeEnr.token !== token) return;
-      routeEnr.html = html;
-      var el = $("routeEnroute");
-      if(el) el.innerHTML = html;
+      if(briefingArmed && briefingState.key === key) paintBriefing();
     }
     loadAirports().then(function(data){
       var a = data[dep], b = data[arr];
-      if(!a || !b){ paint(""); return null; }
+      if(!a || !b){
+        if(briefingState.key === key)
+          briefingState.enr = { nm:null, base:null, wind:null, sigOk:false, hits:null };
+        paint(); return null;
+      }
       var pts = [0, 0.25, 0.5, 0.75, 1].map(function(t){ return gcPoint(a, b, t); });
       var lats = pts.map(function(p){ return p[0].toFixed(3); }).join(",");
       var lons = pts.map(function(p){ return p[1].toFixed(3); }).join(",");
@@ -4115,9 +4600,10 @@
         .then(function(list){ return { ok:true, list:list }; },
               function(){ return { ok:false, list:[] }; });
       return Promise.all([windP, sigP]).then(function(res){
-        var rows = "", sigHtml = "";
+        var enrData = { nm:distNm(a, b), base:estimateBlockMin(distNm(a, b)),
+                        wind:null, sigOk:false, hits:null };
         /* Vento: ora più vicina ad adesso, media vettoriale sui 5 punti. */
-        var windOk = false;
+
         if(res[0].ok && res[0].list.length === pts.length){
           var now = Date.now(), comps = [], uSum = 0, vSum = 0, used = 0;
           res[0].list.forEach(function(loc, i){
@@ -4139,7 +4625,6 @@
             used++;
           });
           if(used >= 3){
-            windOk = true;
             var comp = comps.reduce(function(s, c){ return s + c; }, 0) / comps.length;
             var meanSpd = Math.sqrt(Math.pow(uSum / used, 2) + Math.pow(vSum / used, 2));
             var meanDir = (Math.atan2(-uSum / used, -vSum / used) * 180 / Math.PI + 360) % 360;
@@ -4149,12 +4634,8 @@
             var compTxt = Math.abs(comp) < 5 ? "quasi trasversale"
               : comp > 0 ? "a favore +" + Math.round(comp) + " kt"
                          : "contraria " + Math.round(-comp) + " kt";
-            rows += wxRow("Vento in quota (FL350 circa)",
-                    ("00" + Math.round(meanDir)).slice(-3) + "° · " + Math.round(meanSpd) +
-                    " kt · media lungo la tratta") +
-                  wxRow("Componente sulla tratta", compTxt) +
-                  wxRow("Tempo stimato", fmtDur(corrected) + " con questo vento (" +
-                    fmtDur(base) + " senza vento)");
+            enrData.wind = { corrected:corrected, compTxt:compTxt,
+              dirTxt:("00" + Math.round(meanDir)).slice(-3) + "° · " + Math.round(meanSpd) + " kt" };
           }
         }
         /* SIGMET attivi che incrociano la rotta (campioni fitti). */
@@ -4168,40 +4649,25 @@
             if(sg.validTimeTo && sg.validTimeTo < nowSec) return false;
             return samples.some(function(p){ return pointInPolygon(p[0], p[1], sg.coords); });
           }).sort(function(x, y){ return (x.validTimeTo || 0) - (y.validTimeTo || 0); });
-          if(!hits.length){
-            sigHtml = '<p class="wx-none">Nessun SIGMET attivo sulla tratta.</p>';
-          } else {
-            sigHtml = hits.slice(0, 4).map(function(sg){
-              var hazard = SIGMET_HAZARDS[String(sg.hazard || "").toUpperCase()] ||
-                String(sg.hazard || "SIGMET");
-              var meta = [];
-              if(sg.firName) meta.push(String(sg.firName));
-              if(sg.validTimeTo)
-                meta.push("valido fino alle " + wxUtcHM(new Date(sg.validTimeTo * 1000).toISOString()) + " UTC");
-              if(sg.top) meta.push("fino a FL" + Math.round(sg.top / 100));
-              return '<div class="enr-sigmet"><span class="sg-badge">SIGMET</span>' +
-                '<span class="sg-hazard">' + esc(hazard) + "</span>" +
-                (meta.length ? '<span class="sg-meta">' + esc(meta.join(" · ")) + "</span>" : "") +
-                "</div>";
-            }).join("") +
-            (hits.length > 4 ? '<p class="wx-none">+' + (hits.length - 4) + " altri</p>" : "");
-          }
-        } else {
-          sigHtml = '<p class="wx-none">SIGMET non letti in questo momento.</p>';
+          enrData.sigOk = true;
+          enrData.hits = hits.map(function(sg){
+            var meta = [];
+            if(sg.firName) meta.push(String(sg.firName));
+            if(sg.validTimeTo)
+              meta.push("valido fino alle " + wxUtcHM(new Date(sg.validTimeTo * 1000).toISOString()) + " UTC");
+            if(sg.top) meta.push("fino a FL" + Math.round(sg.top / 100));
+            return { hazard:SIGMET_HAZARDS[String(sg.hazard || "").toUpperCase()] ||
+                       String(sg.hazard || "SIGMET"),
+                     meta:meta.join(" · ") };
+          });
         }
-        if(!windOk && !res[1].ok){
-          paint('<div class="enr-card"><h3 class="wx-title" style="margin-top:0">Meteo sulla tratta</h3>' +
-            '<p class="wx-none">Meteo sulla tratta non disponibile in questo momento.</p></div>');
-          return;
-        }
-        paint('<div class="enr-card"><h3 class="wx-title" style="margin-top:0">Meteo sulla tratta</h3>' +
-          (rows ? '<div class="enr-rows">' + rows + "</div>" : "") +
-          '<h4 style="margin:16px 0 0;font-size:.98rem">SIGMET sulla tratta</h4>' + sigHtml +
-          '<p class="enr-src">Stima da Open-Meteo (vento a 250 hPa) e SIGMET Aviation Weather Center: fonti pubbliche senza chiave.</p></div>');
+        if(briefingState.key === key) briefingState.enr = enrData;
+        paint();
       });
     }).catch(function(){
-      paint('<div class="enr-card"><h3 class="wx-title" style="margin-top:0">Meteo sulla tratta</h3>' +
-        '<p class="wx-none">Meteo sulla tratta non disponibile in questo momento.</p></div>');
+      if(briefingState.key === key && !briefingState.enr)
+        briefingState.enr = { nm:null, base:null, wind:null, sigOk:false, hits:null };
+      paint();
     });
   }
 
@@ -4501,7 +4967,8 @@
      tratta, orario UTC del clic e durata stimata già compilati. */
   function pad2(n){ return (n < 10 ? "0" : "") + n; }
   function prepParts(btn){
-    var box = btn.closest ? btn.closest(".prep-box") : null;
+    var box = btn.closest
+      ? (btn.closest(".prep-box") || btn.closest(".briefing")) : null;
     return {
       box: box,
       status: box ? box.querySelector(".prep-status") : null,
@@ -4510,6 +4977,16 @@
     };
   }
   function setPrepStatus(parts, msg, kind){
+    /* Nel briefing lo stato si conserva tra i ridisegni della scheda
+       mentre arrivano ATC e meteo, ma solo per la tratta corrente. */
+    if(parts.box && parts.box.classList.contains("briefing")){
+      var nsBtn = parts.box.querySelector("#briefingNewskyBtn");
+      if(nsBtn && nsBtn.getAttribute("data-dep") === briefingState.dep &&
+         nsBtn.getAttribute("data-arr") === briefingState.arr){
+        briefingState.newskyStatus = msg;
+        briefingState.newskyKind = kind || "";
+      }
+    }
     if(!parts.status) return;
     parts.status.textContent = msg;
     parts.status.className = "prep-status" + (kind ? " " + kind : "");
@@ -4540,7 +5017,8 @@
     if(btn.disabled) return;
     var dep = btn.getAttribute("data-dep"), arr = btn.getAttribute("data-arr");
     var estMin = Math.max(1, Math.round(parseFloat(btn.getAttribute("data-est")) || 0));
-    var netName = btn.getAttribute("data-net") === "vatsim" ? "VATSIM" : "IVAO";
+    var netAttr = btn.getAttribute("data-net");
+    var netName = netAttr === "vatsim" ? "VATSIM" : netAttr === "ivao" ? "IVAO" : "";
     var parts = prepParts(btn);
     /* Orario di partenza suggerito: tra circa 30 minuti dal clic,
        arrotondato ai 5 minuti, in UTC. */
@@ -4562,17 +5040,22 @@
       nl:["Vluchttype: Vrije vlucht (Newsky)","Vertrek (ICAO): ","Aankomst (ICAO): ","Luchthavens: ","Geschatte duur: ","Voorgestelde vertrektijd: "," (over ongeveer 30 minuten)","Aanbevolen netwerk voor ATC: ","Kies in Newsky Vrije vlucht, je maatschappij en het vliegtuig en voer daarna de bovenstaande gegevens in."]
     };
     var nt = NEWSKY_TXT[window.FF_LANG] || NEWSKY_TXT.it;
-    var text = [
+    var lines = [
       nt[0],
       nt[1] + dep,
       nt[2] + arr,
       nt[3] + planAirportLabel(dep) + " → " + planAirportLabel(arr),
       nt[4] + fmtDur(estMin) + " (" + durClock + ")",
-      nt[5] + whenUtc + nt[6],
-      nt[7] + netName,
-      "",
-      nt[8]
-    ].join("\n");
+      nt[5] + whenUtc + nt[6]
+    ];
+    /* La rete consigliata solo se c'e davvero (nel briefing puo mancare:
+       pari, nessun controllo o lettura non riuscita). */
+    if(netName) lines.push(nt[7] + netName);
+    lines.push("", nt[8]);
+    var text = lines.join("\n");
+    if(btn.id === "briefingNewskyBtn" && dep === briefingState.dep &&
+       arr === briefingState.arr)
+      briefingState.newskyText = text;
     btn.disabled = true;
     btn.textContent = "Preparo Newsky…";
     /* Prima la copia negli appunti, in ogni caso; poi il tentativo
@@ -4898,6 +5381,7 @@
     $("depIcao").value = card.getAttribute("data-dep");
     $("arrIcao").value = card.getAttribute("data-arr");
     $("tratta").scrollIntoView({ behavior:"smooth", block:"start" });
+    briefingArmed = true;
     checkRoute(false);
   });
 
@@ -4929,7 +5413,9 @@
      (scheduleChangelog); altrimenti le novità compaiono subito. */
   maybeShowChangelog();
   try {
-    // Tratta di esempio già impostata (LIRF → EHAM): mostra subito i controlli.
+    // Tratta di esempio già impostata (LIRF → EHAM): mostra subito i
+    // controlli, ma il briefing compare solo dopo la selezione della
+    // tratta da parte dell'utente (briefingArmed resta falso qui).
     checkRoute(false);
   } catch(e){
     setRouteStatus("Il controllo tratta non è partito: premi “Controlla i controlli” per riprovare.", true);
@@ -5945,26 +6431,55 @@
     best.forEach(function(pt){ sx += pt[0]; sy += pt[1]; });
     return [sx / best.length, sy / best.length];
   }
-  /* Abbina un controllo online al suo confine, senza inventarne:
-     CTR/FSS via prefisso callsign VAT-Spy (LON_S -> EGTT-S, EDWW_MAR ->
-     EDWW-MAR); APP/DEP via prefissi SimAware, preferendo il suffisso
-     esatto (LEMD_DEP) poi la forma senza suffisso (LOWW_APP). */
-  function matchSector(c, sectors){
-    if(!sectors) return null;
+  /* Area approssimata attorno alla posizione del controllo, per i CTR e
+     FSS di cui nessun dataset ha il confine: meglio un riquadro
+     traslucido attorno alla sua zona che il solo badge senza settore. */
+  function approxSectorFeature(pos, radiusKm){
+    var ring = [], steps = 48;
+    var dLat = radiusKm / 111.32;
+    var dLon = radiusKm / (111.32 * Math.max(0.2, Math.cos(pos.lat * Math.PI / 180)));
+    for(var i = 0; i <= steps; i++){
+      var t = i / steps * Math.PI * 2;
+      var lat = Math.max(-85, Math.min(85, pos.lat + Math.sin(t) * dLat));
+      var lon = pos.lon + Math.cos(t) * dLon;
+      if(lon > 180) lon -= 360;
+      if(lon < -180) lon += 360;
+      ring.push([lon, lat]);
+    }
+    return { type:"Feature",
+      geometry:{ type:"MultiPolygon", coordinates:[[ring]] },
+      properties:{ id:"approx", label_lat:pos.lat, label_lon:pos.lon } };
+  }
+  /* Abbina un controllo online al suo confine: CTR/FSS via prefisso
+     callsign VAT-Spy (LON_S -> EGTT-S, EDWW_MAR -> EDWW-MAR); se il
+     sottosettore non è nel dataset (EFIN_D_CTR: ci sono EFIN-C/H/J/V ma
+     non D) si ripiega sul FIR intero, come fa VATSIM Radar, invece di
+     lasciare il badge C senza poligono. APP/DEP via prefissi SimAware,
+     preferendo il suffisso esatto (LEMD_DEP) poi la forma senza
+     suffisso (LOWW_APP). Un CTR/FSS senza nessun confine noto disegna
+     un'area approssimata attorno alla sua posizione (pos, dai
+     transceiver), così il settore si vede sempre. */
+  function matchSector(c, sectors, pos){
     var parts = String(c.callsign || "").toUpperCase().split("_").filter(Boolean);
     var suffix = parts[parts.length - 1];
     var base = parts.slice(0, -1).join("_");
-    if(c.facility >= 6 || c.facility === 1 || suffix === "CTR" || suffix === "FSS"){
-      var boundaryId = sectors.firPrefixes[base] ||
-        (sectors.firById[base.replace(/_/g, "-")] ? base.replace(/_/g, "-") : null) ||
-        (parts.length === 2 && sectors.firById[parts[0]] ? parts[0] : null);
-      var firFeature = boundaryId ? sectors.firById[boundaryId] : null;
-      if(firFeature) return { feature:firFeature, display:boundaryId,
-        kind: suffix === "FSS" || c.facility === 1 ? "fss"
-              : (boundaryId.indexOf("-") >= 0 ? "sub" : "fir") };
+    var isArea = c.facility >= 6 || c.facility === 1 ||
+                 suffix === "CTR" || suffix === "FSS";
+    if(isArea && sectors){
+      var segs = base.split("_").filter(Boolean);
+      for(var n = segs.length; n >= 1; n--){
+        var cand = segs.slice(0, n).join("_");
+        var boundaryId = sectors.firPrefixes[cand] ||
+          (sectors.firById[cand.replace(/_/g, "-")] ? cand.replace(/_/g, "-") : null) ||
+          (sectors.firById[cand] ? cand : null);
+        var firFeature = boundaryId ? sectors.firById[boundaryId] : null;
+        if(firFeature) return { feature:firFeature, display:boundaryId,
+          kind: suffix === "FSS" || c.facility === 1 ? "fss"
+                : (boundaryId.indexOf("-") >= 0 ? "sub" : "fir") };
+      }
     }
-    if(c.facility === 5 || suffix === "APP" || suffix === "DEP" || suffix === "ARR" ||
-       suffix === "TWR" || suffix === "CTR"){
+    if(sectors && (c.facility === 5 || suffix === "APP" || suffix === "DEP" ||
+       suffix === "ARR" || suffix === "TWR" || suffix === "CTR")){
       var candidates = (sectors.traconByPrefix[base] || [])
         .concat(base !== parts[0] ? (sectors.traconByPrefix[parts[0]] || []) : []);
       var want = suffix === "ARR" ? "APP" : suffix;
@@ -5979,6 +6494,12 @@
       if(chosen && rank < 2 && (suffix !== "TWR" || rank === 0)) return { feature:chosen,
         display:base.replace(/_/g, "-"),
         kind: suffix === "TWR" ? "twr" : "app" };
+    }
+    if(isArea && pos && typeof pos.lat === "number" && typeof pos.lon === "number"){
+      var oceanic = suffix === "FSS" || c.facility === 1;
+      return { feature:approxSectorFeature(pos, oceanic ? 450 : 250),
+        display:base.replace(/_/g, "-"),
+        kind: oceanic ? "fss" : "fir", fill:0.05 };
     }
     return null;
   }
@@ -6923,8 +7444,14 @@
            etichetta sul punto etichetta del dataset. */
         var sectorFeatures = [], sectorLabelFeatures = [], sectorMatched = {};
         var sectorByKey = {};
+        /* Posizione di ogni controllo, per l'area approssimata dei
+           CTR/FSS senza confine nei dataset. */
+        var posByCallsign = {};
+        atcs.forEach(function(a){
+          if(!posByCallsign[a.callsign]) posByCallsign[a.callsign] = a;
+        });
         (data.controllers || []).filter(function(c){ return c.facility > 0; }).forEach(function(c){
-          var m = matchSector(c, sectors);
+          var m = matchSector(c, sectors, posByCallsign[c.callsign]);
           if(!m) return;
           sectorMatched[c.callsign] = true;
           var tip = c.callsign + " · " + atcPositionType(c) +
@@ -6941,7 +7468,8 @@
           }
           var style = SECTOR_STYLE[m.kind] || SECTOR_STYLE.app;
           var feat = { type:"Feature", geometry:m.feature.geometry,
-            properties:{ label:tip, color:style.color, fillOpacity:style.fill,
+            properties:{ label:tip, color:style.color,
+                         fillOpacity:(typeof m.fill === "number" ? m.fill : style.fill),
                          kind:"sector", callsigns:c.callsign } };
           sectorByKey[key] = feat;
           sectorFeatures.push(feat);
@@ -7542,6 +8070,37 @@ setTimeout(function(){
 }, 45000);
 </script>
 <script>
+/* Orologio UTC sempre visibile in alto, subito a sinistra
+   dell'ingranaggio: ora UTC con i secondi, ora locale e data UTC,
+   aggiornati ogni secondo e riallineati al cambio di secondo.
+   Le cifre stanno in elementi .clock-time, esclusi dalla traduzione
+   automatica (sono numeri); l'etichetta "ora locale" si traduce. */
+(function(){
+  "use strict";
+  var utcEl = document.getElementById("utcClockTime");
+  var locEl = document.getElementById("localClockTime");
+  var dateEl = document.getElementById("utcClockDate");
+  if(!utcEl || !locEl) return;
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function tick(){
+    var now = new Date();
+    utcEl.textContent = pad(now.getUTCHours()) + ":" + pad(now.getUTCMinutes()) +
+      ":" + pad(now.getUTCSeconds());
+    locEl.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    if(dateEl){
+      try {
+        dateEl.textContent = new Intl.DateTimeFormat(window.FF_LOCALE || "it-IT",
+          { day:"numeric", month:"short", timeZone:"UTC" }).format(now);
+      } catch(e){
+        dateEl.textContent = pad(now.getUTCDate()) + "/" + pad(now.getUTCMonth() + 1);
+      }
+    }
+    setTimeout(tick, 1000 - (Date.now() % 1000) + 20);
+  }
+  tick();
+})();
+</script>
+<script>
 /* Selettore tema chiaro/scuro nelle Impostazioni (ingranaggio): applica subito, salva la scelta su
    questo dispositivo e la ripristina alla riapertura (lo script in testa
    alla pagina imposta già il tema giusto prima del primo disegno). Se non
@@ -7650,7 +8209,7 @@ setTimeout(function(){
   "I confini dei settori vengono dai dataset pubblici": "Sector boundaries come from the public datasets",
   "(FIR e sottosettori CTR) e": "(FIRs and CTR sub-sectors) and",
   "(Avvicinamento e Partenze), entrambi CC BY-SA 4.0 — gli stessi che alimentano VATSIM Radar. I confini degli stati in grigio tenue e i nomi delle nazioni vengono da": "(Approach and Departures), both CC BY-SA 4.0 — the same ones that feed VATSIM Radar. The faint grey country borders and country names come from",
-  "(pubblico dominio). Se per una posizione non esiste un confine affidabile, vedi solo il suo marcatore con l’etichetta. Le prenotazioni restano in VATSIM Radar, che non consente l’incorporamento in pagine di terzi: il pulsante qui sopra lo apre a tutto schermo.": "(public domain). If there's no reliable boundary for a position, you only see its marker with its label. Bookings stay in VATSIM Radar, which doesn't allow embedding in third-party pages: the button above opens it full screen.",
+  "(pubblico dominio). Se il sottosettore di un CTR non è nel dataset, disegno il FIR intero come VATSIM Radar; se per un CTR o FSS non esiste proprio un confine, disegno un’area approssimata attorno alla sua posizione. Le prenotazioni restano in VATSIM Radar, che non consente l’incorporamento in pagine di terzi: il pulsante qui sopra lo apre a tutto schermo.": "(public domain). If a CTR sub-sector isn't in the dataset, I draw the whole FIR like VATSIM Radar; if a CTR or FSS has no known boundary at all, I draw an approximate area around its position. Bookings stay in VATSIM Radar, which doesn't allow embedding in third-party pages: the button above opens it full screen.",
   "Su WebEye, accedendo con il tuo account IVAO sblocchi tutte le funzioni della mappa, ATIS compresi: il login fallo nella scheda sua con il pulsante “Accedi a IVAO WebEye (a tutto schermo)” qui sopra, perché dentro la pagina incorporata resta bloccato e la sessione non si trasferisce nella mappa incorporata.": "On WebEye, logging in with your IVAO account unlocks every map feature, ATIS included: do the login in its own tab with the “Log in to IVAO WebEye (full screen)” button above, because inside the embedded page it stays blocked and the session doesn't carry over into the embedded map.",
   "Tratte consigliate in base al tempo disponibile": "Suggested routes based on the time you have",
   "Quanto tempo hai per volare?": "How much time do you have to fly?",
@@ -8005,6 +8564,7 @@ setTimeout(function(){
   "Non sono riuscito a leggere gli eventi IVAO e VATSIM in questo momento. Riprova con “Aggiorna gli eventi”.": "I couldn't read the IVAO and VATSIM events right now. Try again with “Refresh events”.",
   "Genera su SimBrief ↗": "Generate in SimBrief ↗",
   "Non riesco a leggere il dataset degli aeroporti: senza coordinate non posso stimare la durata per SimBrief.": "I can't read the airport dataset: without coordinates I can't estimate the duration for SimBrief.",
+  "Non riesco a leggere il dataset degli aeroporti: senza coordinate non posso stimare la durata per Newsky.": "I can't read the airport dataset: without coordinates I can't estimate the duration for Newsky.",
   "Statistiche": "Statistics",
   "Apri le statistiche": "Open statistics",
   "Chiudi le statistiche": "Close statistics",
@@ -8031,6 +8591,9 @@ setTimeout(function(){
   "Leggo il meteo sulla tratta…": "Reading the en-route weather…",
   "Vento in quota (FL350 circa)": "Winds aloft (around FL350)",
   "Componente sulla tratta": "Component along the route",
+  "media lungo la tratta": "average along the route",
+  "con questo vento": "with this wind",
+  "senza vento": "without wind",
   "Tempo stimato": "Estimated time",
   "SIGMET sulla tratta": "SIGMETs on the route",
   "Nessun SIGMET attivo sulla tratta.": "No active SIGMET on the route.",
@@ -8079,7 +8642,28 @@ setTimeout(function(){
   "Aerei e tratte VATSIM non letti in questo momento: ore e voli qui sopra restano validi.": "VATSIM aircraft and routes couldn't be read right now: the hours and flights above are still valid.",
   "Dati salvati su questo dispositivo: usa \u201cAggiorna le statistiche\u201d per rileggerli.": "Data saved on this device: use \u201cRefresh statistics\u201d to read it again.",
   "Durata delle tratte proposte tarata sui tempi del simulatore.": "Suggested-route duration calibrated to simulator times.",
-  "Pulsante “Genera su SimBrief” anche per la tratta manuale.": "“Generate in SimBrief” button for the manual route too."
+  "Pulsante “Genera su SimBrief” anche per la tratta manuale.": "“Generate in SimBrief” button for the manual route too.",
+  "Briefing volo": "Flight briefing",
+  "Copia il briefing": "Copy the briefing",
+  "Briefing copiato: incollalo dove vuoi.": "Briefing copied: paste it wherever you like.",
+  "Rete consigliata": "Recommended network",
+  "Primo contatto": "First contact",
+  "Pista di decollo": "Departure runway",
+  "Pista di atterraggio": "Arrival runway",
+  "Pista non indicata nell’ATIS": "Runway not stated in the ATIS",
+  "ATIS non attivo a questo aeroporto": "No ATIS active at this airport",
+  "Ora UTC e ora locale": "UTC time and local time",
+  "in lettura…": "loading…",
+  "Non disponibile": "Not available",
+  "Nessun controllo online": "No controller online",
+  "1 SIGMET attivo sulla tratta": "1 active SIGMET on the route",
+  "Il briefing volo": "The flight briefing",
+  "compare dopo che hai selezionato la tratta (pulsante “Briefing volo”, controllo dei controlli, tratta suggerita o di esempio): rete consigliata, piste e QNH da ATIS, primo contatto, vento in quota, SIGMET e METAR/TAF completi in un’unica scheda, da copiare, preparare per Newsky o generare su SimBrief. L’orologio in alto, accanto all’ingranaggio, mostra sempre l’ora UTC e quella locale.": "appears after you select the route (“Flight briefing” button, controller check, a suggested or example route): recommended network, runways and QNH from the ATIS, first contact, winds aloft, SIGMETs and full METAR/TAF in a single card, ready to copy, prepare for Newsky or generate in SimBrief. The clock at the top, next to the gear, always shows UTC and local time.",
+  "Briefing volo completo: compare dopo aver selezionato la tratta e raccoglie in un’unica scheda rete consigliata, pista e QNH da ATIS, primo contatto, tempo stimato con vento in quota ed ETA UTC, SIGMET sulla tratta e METAR/TAF completi di partenza e arrivo, con i pulsanti “Copia il briefing”, “Prepara per Newsky” e “Genera su SimBrief”.": "Full flight briefing: it appears after you select the route and brings together in a single card the recommended network, runway and QNH from the ATIS, first contact, estimated time with winds aloft and UTC ETA, SIGMETs on the route and full departure and arrival METAR/TAF, with “Copy the briefing”, “Prepare for Newsky” and “Generate in SimBrief” buttons.",
+  "Orologio UTC sempre visibile in alto, a sinistra dell’ingranaggio, con secondi, ora locale e data UTC.": "UTC clock always visible at the top, to the left of the gear, with seconds, local time and UTC date.",
+  "Scritta IVAO ✈ VATSIM ricentrata in alto.": "IVAO ✈ VATSIM heading re-centred at the top.",
+  "Interfaccia più pulita: rimosse le sezioni separate METAR/TAF in fondo e “Meteo sulla tratta”, ora è tutto dentro il briefing volo.": "Cleaner interface: the separate METAR/TAF section at the bottom and “En-route weather” are gone — everything is now inside the flight briefing.",
+  "Settori CTR VATSIM corretti sulla mappa: se il sottosettore manca dal dataset (per esempio in Finlandia) viene disegnata l’intera FIR padre, e quando non c’è un confine noto compare un’area approssimativa traslucida attorno alla posizione del controllo.": "VATSIM CTR sectors fixed on the map: if a sub-sector is missing from the dataset (for example in Finland) the whole parent FIR is drawn, and when no boundary is known a translucent approximate area appears around the controller’s position."
 };
 
   /* Frasi composte con dati variabili (numeri, callsign, codici ICAO,
@@ -8366,7 +8950,8 @@ setTimeout(function(){
     [/fino a FL(\d+)/g, "up to FL$1"],
     [/· media lungo la tratta$/, "· average along the route"],
     [/^Caricamento storico (IVAO|VATSIM)… pagina (\d+)$/, "Loading $1 history… page $2"],
-    [/^Caricamento storico (IVAO|VATSIM)… piani di volo, pagina (\d+)$/, "Loading $1 history… flight plans, page $2"]
+    [/^Caricamento storico (IVAO|VATSIM)… piani di volo, pagina (\d+)$/, "Loading $1 history… flight plans, page $2"],
+    [/^(\d+) SIGMET attivi sulla tratta$/, "$1 active SIGMETs on the route"]
   ];
 
   /* Traduzioni nelle altre lingue, allineate per posizione alle chiavi di
@@ -8394,7 +8979,7 @@ fr:[
 "pour ouvrir sa fiche, comme sur IVAO WebEye : pour les contrôleurs, fréquence, temps en ligne et ATIS de l’aéroport ; pour les avions, route, altitude, vitesse, cap et squawk. Survolez avec la souris pour un aperçu ; touchez la carte vide ou le ✕ pour fermer la fiche.",
 "Ouvrir VATSIM Radar ↗","Les limites des secteurs proviennent des jeux de données publics","(FIR et sous-secteurs CTR) et",
 "(Approche et Départs), tous deux CC BY-SA 4.0 — les mêmes qui alimentent VATSIM Radar. Les frontières des pays en gris clair et les noms des pays proviennent de",
-"(domaine public). S’il n’existe pas de limite fiable pour une position, seul son marqueur avec étiquette s’affiche. Les réservations restent dans VATSIM Radar, qui n’autorise pas l’intégration dans des pages tierces : le bouton ci-dessus l’ouvre en plein écran.",
+"(domaine public). Si le sous-secteur d’un CTR n’est pas dans le jeu de données, je dessine la FIR entière comme VATSIM Radar ; si un CTR ou FSS n’a aucun limite connu, je dessine une zone approximative autour de sa position. Les réservations restent dans VATSIM Radar, qui n’autorise pas l’intégration dans des pages tierces : le bouton ci-dessus l’ouvre en plein écran.",
 "Sur WebEye, la connexion avec votre compte IVAO débloque toutes les fonctions de la carte, ATIS compris : connectez-vous dans son propre onglet avec le bouton « Se connecter à IVAO WebEye (plein écran) » ci-dessus, car dans la page intégrée elle reste bloquée et la session ne se transfère pas dans la carte intégrée.",
 "Routes suggérées selon le temps disponible","Combien de temps avez-vous pour voler ?",
 "Durée du vol","De bloc à bloc, roulage inclus, calibré sur les temps du simulateur : c’est le temps total que vous voulez passer dans le cockpit.",
@@ -8538,7 +9123,7 @@ fr:[
 "Aucun événement en cours ou dans les prochaines 24 heures sur IVAO et VATSIM.",
 "Je n'ai pas pu lire les événements IVAO et VATSIM en ce moment. Réessayez avec « Actualiser les événements ».",
 "Générer dans SimBrief ↗",
-"Je ne peux pas lire le jeu de données des aéroports : sans coordonnées, je ne peux pas estimer la durée pour SimBrief.",
+"Je ne peux pas lire le jeu de données des aéroports : sans coordonnées, je ne peux pas estimer la durée pour SimBrief.","Je ne peux pas lire le jeu de données des aéroports : sans coordonnées, je ne peux pas estimer la durée pour Newsky.",
 "Statistiques",
 "Ouvrir les statistiques",
 "Fermer les statistiques",
@@ -8564,7 +9149,7 @@ fr:[
 "Météo sur la route",
 "Lecture de la météo sur la route…",
 "Vent en altitude (FL350 environ)",
-"Composante sur la route",
+"Composante sur la route","moyenne le long de la route","avec ce vent","sans vent",
 "Temps estimé",
 "SIGMET sur la route",
 "Aucun SIGMET actif sur la route.",
@@ -8586,7 +9171,28 @@ fr:[
 "Avions et routes VATSIM non lus pour le moment : les heures et vols ci-dessus restent valables.",
 "Données enregistrées sur cet appareil : utilisez « Actualiser les statistiques » pour les relire.",
 "Durée des routes proposées calibrée sur les temps du simulateur.",
-"Bouton « Générer dans SimBrief » aussi pour la route manuelle."
+"Bouton « Générer dans SimBrief » aussi pour la route manuelle.",
+"Briefing de vol",
+"Copier le briefing",
+"Briefing copié : collez-le où vous voulez.",
+"Réseau recommandé",
+"Premier contact",
+"Piste de décollage",
+"Piste d’atterrissage",
+"Piste non indiquée dans l’ATIS",
+"Aucun ATIS actif sur cet aéroport",
+"Heure UTC et heure locale",
+"lecture en cours…",
+"Non disponible",
+"Aucun contrôleur en ligne",
+"1 SIGMET actif sur la route",
+"Le briefing de vol",
+"apparaît après la sélection de la route (bouton « Briefing de vol », vérification des contrôleurs, route suggérée ou d’exemple) : réseau recommandé, pistes et QNH de l’ATIS, premier contact, vent en altitude, SIGMET et METAR/TAF complets dans une seule fiche, à copier ou à générer dans SimBrief. L’horloge en haut, à côté de l’engrenage, affiche toujours l’heure UTC et l’heure locale.",
+"Briefing de vol complet : il apparaît après la sélection de la route et regroupe dans une seule fiche le réseau recommandé, la piste et le QNH de l’ATIS, le premier contact, le temps estimé avec le vent en altitude et l’heure d’arrivée UTC, les SIGMET sur la route et les METAR/TAF complets du départ et de l’arrivée, avec les boutons « Copier le briefing », « Préparer pour Newsky » et « Générer dans SimBrief ».",
+"Horloge UTC toujours visible en haut, à gauche de l’engrenage, avec les secondes, l’heure locale et la date UTC.",
+"Inscription IVAO ✈ VATSIM recentrée en haut.",
+"Interface plus propre : les sections séparées METAR/TAF en bas et « Météo sur la route » ont été supprimées, tout est maintenant dans le briefing de vol.",
+"Secteurs CTR VATSIM corrigés sur la carte : si le sous-secteur manque dans le jeu de données (par exemple en Finlande), c’est toute la FIR parente qui est dessinée, et quand aucune limite n’est connue, une zone approximative translucide apparaît autour de la position du contrôleur."
 ],
 
 de:[
@@ -8755,7 +9361,7 @@ de:[
 "Keine Events, die jetzt laufen oder in den nächsten 24 Stunden auf IVAO und VATSIM stattfinden.",
 "Ich konnte die IVAO- und VATSIM-Events gerade nicht lesen. Versuche es erneut mit „Events aktualisieren“.",
 "In SimBrief erstellen ↗",
-"Ich kann den Flughafendatensatz nicht lesen: Ohne Koordinaten kann ich die Dauer für SimBrief nicht schätzen.",
+"Ich kann den Flughafendatensatz nicht lesen: Ohne Koordinaten kann ich die Dauer für SimBrief nicht schätzen.","Ich kann den Flughafendatensatz nicht lesen: Ohne Koordinaten kann ich die Dauer für Newsky nicht schätzen.",
 "Statistiken",
 "Statistiken öffnen",
 "Statistiken schließen",
@@ -8781,7 +9387,7 @@ de:[
 "Wetter auf der Strecke",
 "Wetter auf der Strecke wird gelesen…",
 "Höhenwind (ca. FL350)",
-"Komponente auf der Strecke",
+"Komponente auf der Strecke","Durchschnitt entlang der Strecke","mit diesem Wind","ohne Wind",
 "Geschätzte Zeit",
 "SIGMET auf der Strecke",
 "Kein aktives SIGMET auf der Strecke.",
@@ -8803,7 +9409,28 @@ de:[
 "VATSIM-Flugzeuge und -Strecken gerade nicht gelesen: Stunden und Flüge oben bleiben gültig.",
 "Daten auf diesem Gerät gespeichert: Mit „Statistiken aktualisieren“ neu lesen.",
 "Dauer der vorgeschlagenen Strecken auf die Simulatorzeiten abgestimmt.",
-"Button „In SimBrief erstellen“ auch für die manuelle Strecke."
+"Button „In SimBrief erstellen“ auch für die manuelle Strecke.",
+"Flugbriefing",
+"Briefing kopieren",
+"Briefing kopiert: Füge ihn ein, wo du willst.",
+"Empfohlenes Netzwerk",
+"Erster Kontakt",
+"Startbahn",
+"Landebahn",
+"Bahn im ATIS nicht angegeben",
+"Kein ATIS an diesem Flughafen aktiv",
+"UTC-Zeit und Ortszeit",
+"wird geladen…",
+"Nicht verfügbar",
+"Kein Lotse online",
+"1 aktives SIGMET auf der Strecke",
+"Das Flugbriefing",
+"erscheint, nachdem du die Strecke ausgewählt hast (Button „Flugbriefing“, Lotsenprüfung, vorgeschlagene oder Beispielstrecke): empfohlenes Netzwerk, Bahnen und QNH aus dem ATIS, erster Kontakt, Wind in der Höhe, SIGMETs und vollständige METAR/TAF in einer einzigen Karte, zum Kopieren oder in SimBrief erstellen. Die Uhr oben neben dem Zahnrad zeigt immer UTC- und Ortszeit.",
+"Vollständiges Flugbriefing: Es erscheint nach der Auswahl der Strecke und sammelt in einer einzigen Karte empfohlenes Netzwerk, Bahn und QNH aus dem ATIS, ersten Kontakt, geschätzte Zeit mit Höhenwind und UTC-Ankunftszeit, SIGMET auf der Strecke und vollständige METAR/TAF für Abflug und Ankunft, mit den Buttons „Briefing kopieren“, „Für Newsky vorbereiten“ und „In SimBrief erstellen“.",
+"UTC-Uhr immer oben sichtbar, links vom Zahnrad, mit Sekunden, Ortszeit und UTC-Datum.",
+"Schriftzug IVAO ✈ VATSIM oben wieder zentriert.",
+"Übersichtlichere Oberfläche: Die getrennten Bereiche METAR/TAF unten und „Wetter auf der Strecke“ wurden entfernt, jetzt steht alles im Flugbriefing.",
+"VATSIM-CTR-Sektoren auf der Karte korrigiert: Fehlt der Untersektor im Datensatz (zum Beispiel in Finnland), wird die ganze übergeordnete FIR gezeichnet, und wenn keine Grenze bekannt ist, erscheint eine durchscheinende ungefähre Fläche um die Position des Lotsen."
 ],
 
 es:[
@@ -8828,7 +9455,7 @@ es:[
 "para abrir su tarjeta, como en IVAO WebEye: para los controladores, frecuencia, tiempo en línea y ATIS del aeropuerto; para los aviones, ruta, altitud, velocidad, rumbo y squawk. Pasa el ratón por encima para ver una vista previa; toca el mapa vacío o la ✕ para cerrar la tarjeta.",
 "Abrir VATSIM Radar ↗","Los límites de los sectores proceden de los conjuntos de datos públicos","(FIR y subsectores CTR) y",
 "(Aproximación y Salidas), ambos CC BY-SA 4.0 — los mismos que alimentan VATSIM Radar. Las fronteras de países en gris tenue y los nombres de países proceden de",
-"(dominio público). Si no hay un límite fiable para una posición, solo verás su marcador con etiqueta. Las reservas se quedan en VATSIM Radar, que no permite integrarlo en páginas de terceros: el botón de arriba lo abre a pantalla completa.",
+"(dominio público). Si el subsector de un CTR no está en el conjunto de datos, dibujo la FIR completa como VATSIM Radar; si un CTR o FSS no tiene ningún límite conocido, dibujo un área aproximada alrededor de su posición. Las reservas se quedan en VATSIM Radar, que no permite integrarlo en páginas de terceros: el botón de arriba lo abre a pantalla completa.",
 "En WebEye, iniciar sesión con tu cuenta IVAO desbloquea todas las funciones del mapa, ATIS incluido: inicia sesión en su propia pestaña con el botón «Iniciar sesión en IVAO WebEye (pantalla completa)» de arriba, porque dentro de la página integrada sigue bloqueado y la sesión no se transfiere al mapa integrado.",
 "Rutas sugeridas según el tiempo disponible","¿Cuánto tiempo tienes para volar?",
 "Duración del vuelo","De bloque a bloque, rodaje incluido, calibrado con los tiempos del simulador: es el tiempo total que quieres pasar en cabina.",
@@ -8972,7 +9599,7 @@ es:[
 "Ningún evento en curso o en las próximas 24 horas en IVAO y VATSIM.",
 "No he podido leer los eventos de IVAO y VATSIM en este momento. Inténtalo de nuevo con «Actualizar los eventos».",
 "Generar en SimBrief ↗",
-"No puedo leer el conjunto de datos de aeropuertos: sin coordenadas no puedo estimar la duración para SimBrief.",
+"No puedo leer el conjunto de datos de aeropuertos: sin coordenadas no puedo estimar la duración para SimBrief.","No puedo leer el conjunto de datos de aeropuertos: sin coordenadas no puedo estimar la duración para Newsky.",
 "Estadísticas",
 "Abrir las estadísticas",
 "Cerrar las estadísticas",
@@ -8998,7 +9625,7 @@ es:[
 "Meteorología en ruta",
 "Leyendo la meteorología en ruta…",
 "Viento en altura (FL350 aprox.)",
-"Componente en la ruta",
+"Componente en la ruta","media a lo largo de la ruta","con este viento","sin viento",
 "Tiempo estimado",
 "SIGMET en la ruta",
 "Ningún SIGMET activo en la ruta.",
@@ -9020,7 +9647,28 @@ es:[
 "Aviones y rutas VATSIM no leídos en este momento: las horas y los vuelos de arriba siguen siendo válidos.",
 "Datos guardados en este dispositivo: usa «Actualizar las estadísticas» para volver a leerlos.",
 "Duración de las rutas propuestas calibrada con los tiempos del simulador.",
-"Botón «Generar en SimBrief» también para la ruta manual."
+"Botón «Generar en SimBrief» también para la ruta manual.",
+"Briefing de vuelo",
+"Copiar el briefing",
+"Briefing copiado: pégalo donde quieras.",
+"Red recomendada",
+"Primer contacto",
+"Pista de despegue",
+"Pista de aterrizaje",
+"Pista no indicada en el ATIS",
+"ATIS no activo en este aeropuerto",
+"Hora UTC y hora local",
+"cargando…",
+"No disponible",
+"Ningún controlador en línea",
+"1 SIGMET activo en la ruta",
+"El briefing de vuelo",
+"aparece después de seleccionar la ruta (botón «Briefing de vuelo», comprobación de controladores, ruta sugerida o de ejemplo): red recomendada, pistas y QNH del ATIS, primer contacto, viento en altura, SIGMET y METAR/TAF completos en una sola tarjeta, para copiar o generar en SimBrief. El reloj de arriba, junto al engranaje, muestra siempre la hora UTC y la local.",
+"Briefing de vuelo completo: aparece después de seleccionar la ruta y reúne en una sola tarjeta la red recomendada, la pista y el QNH del ATIS, el primer contacto, el tiempo estimado con viento en altura y la hora de llegada UTC, los SIGMET en la ruta y los METAR/TAF completos de salida y llegada, con los botones «Copiar el briefing», «Preparar para Newsky» y «Generar en SimBrief».",
+"Reloj UTC siempre visible arriba, a la izquierda del engranaje, con segundos, hora local y fecha UTC.",
+"Rótulo IVAO ✈ VATSIM recentrado arriba.",
+"Interfaz más limpia: se han eliminado las secciones separadas METAR/TAF del final y «Meteorología en ruta», ahora todo está dentro del briefing de vuelo.",
+"Sectores CTR de VATSIM corregidos en el mapa: si el subsector falta en el conjunto de datos (por ejemplo en Finlandia) se dibuja toda la FIR principal, y cuando no se conoce ningún límite aparece una zona aproximada translúcida alrededor de la posición del controlador."
 ],
 
 pt:[
@@ -9189,7 +9837,7 @@ pt:[
 "Nenhum evento a decorrer ou nas próximas 24 horas na IVAO e na VATSIM.",
 "Não consegui ler os eventos IVAO e VATSIM neste momento. Tente novamente com «Atualizar os eventos».",
 "Gerar no SimBrief ↗",
-"Não consigo ler o conjunto de dados dos aeroportos: sem coordenadas não posso estimar a duração para o SimBrief.",
+"Não consigo ler o conjunto de dados dos aeroportos: sem coordenadas não posso estimar a duração para o SimBrief.","Não consigo ler o conjunto de dados dos aeroportos: sem coordenadas não posso estimar a duração para a Newsky.",
 "Estatísticas",
 "Abrir as estatísticas",
 "Fechar as estatísticas",
@@ -9215,7 +9863,7 @@ pt:[
 "Meteorologia na rota",
 "A ler a meteorologia na rota…",
 "Vento em altitude (FL350 aprox.)",
-"Componente na rota",
+"Componente na rota","média ao longo da rota","com este vento","sem vento",
 "Tempo estimado",
 "SIGMET na rota",
 "Nenhum SIGMET ativo na rota.",
@@ -9237,7 +9885,28 @@ pt:[
 "Aviões e rotas VATSIM não lidos neste momento: as horas e os voos acima continuam válidos.",
 "Dados guardados neste dispositivo: use «Atualizar as estatísticas» para os reler.",
 "Duração das rotas propostas calibrada pelos tempos do simulador.",
-"Botão «Gerar no SimBrief» também para a rota manual."
+"Botão «Gerar no SimBrief» também para a rota manual.",
+"Briefing de voo",
+"Copiar o briefing",
+"Briefing copiado: cole-o onde quiser.",
+"Rede recomendada",
+"Primeiro contacto",
+"Pista de descolagem",
+"Pista de aterragem",
+"Pista não indicada no ATIS",
+"ATIS não ativo neste aeroporto",
+"Hora UTC e hora local",
+"a carregar…",
+"Não disponível",
+"Nenhum controlador online",
+"1 SIGMET ativo na rota",
+"O briefing de voo",
+"aparece depois de selecionar a rota (botão «Briefing de voo», verificação de controladores, rota sugerida ou de exemplo): rede recomendada, pistas e QNH do ATIS, primeiro contacto, vento em altitude, SIGMET e METAR/TAF completos num único cartão, para copiar ou gerar no SimBrief. O relógio no topo, ao lado da engrenagem, mostra sempre a hora UTC e a local.",
+"Briefing de voo completo: aparece depois de selecionar a rota e reúne num único cartão a rede recomendada, a pista e o QNH do ATIS, o primeiro contacto, o tempo estimado com vento em altitude e a hora de chegada UTC, os SIGMET na rota e os METAR/TAF completos da partida e da chegada, com os botões «Copiar o briefing», «Preparar para Newsky» e «Gerar no SimBrief».",
+"Relógio UTC sempre visível no topo, à esquerda da engrenagem, com segundos, hora local e data UTC.",
+"Letreiro IVAO ✈ VATSIM recentrado no topo.",
+"Interface mais limpa: removidas as secções separadas METAR/TAF no fim e «Meteorologia na rota», agora está tudo dentro do briefing de voo.",
+"Setores CTR da VATSIM corrigidos no mapa: se o subsetor faltar no conjunto de dados (por exemplo na Finlândia) é desenhada toda a FIR principal, e quando não há limite conhecido aparece uma zona aproximada translúcida à volta da posição do controlador."
 ],
 
 nl:[
@@ -9262,7 +9931,7 @@ nl:[
 "om de kaart ervan te openen, net als op IVAO WebEye: voor verkeersleiders frequentie, online tijd en luchthaven-ATIS; voor vliegtuigen route, hoogte, snelheid, koers en squawk. Beweeg met de muis erover voor een voorbeeld; tik op de lege kaart of de ✕ om de kaart te sluiten.",
 "VATSIM Radar openen ↗","De sectorgrenzen komen uit de openbare datasets","(FIR’s en CTR-deelsectoren) en",
 "(Nadering en Vertrekken), beide CC BY-SA 4.0 — dezelfde die VATSIM Radar voeden. De vage grijze landsgrenzen en landennamen komen van",
-"(publiek domein). Als er voor een positie geen betrouwbare grens is, zie je alleen de marker met label. Boekingen blijven in VATSIM Radar, dat inbedden in pagina’s van derden niet toestaat: de knop hierboven opent het volledig scherm.",
+"(publiek domein). Als de deelsector van een CTR niet in de dataset staat, teken ik de hele FIR zoals VATSIM Radar; als een CTR of FSS helemaal geen bekende grens heeft, teken ik een benaderd gebied rond zijn positie. Boekingen blijven in VATSIM Radar, dat inbedden in pagina’s van derden niet toestaat: de knop hierboven opent het volledig scherm.",
 "Op WebEye ontgrendelt inloggen met je IVAO-account alle kaartfuncties, ATIS inbegrepen: log in in een eigen tabblad met de knop “Inloggen bij IVAO WebEye (volledig scherm)” hierboven, want in de ingebede pagina blijft het geblokkeerd en de sessie gaat niet over naar de ingebede kaart.",
 "Voorgestelde routes op basis van beschikbare tijd","Hoeveel tijd heb je om te vliegen?",
 "Vluchtduur","Van blok tot blok, taxiën inbegrepen, afgestemd op simulatortijden: de totale tijd die je in de cockpit wilt doorbrengen.",
@@ -9407,7 +10076,7 @@ nl:[
 "Geen evenementen die nu bezig zijn of in de komende 24 uur op IVAO en VATSIM plaatsvinden.",
 "Ik kon de IVAO- en VATSIM-evenementen nu niet lezen. Probeer opnieuw met “Evenementen vernieuwen”.",
 "Genereren in SimBrief ↗",
-"Ik kan de luchthavendataset niet lezen: zonder coördinaten kan ik de duur voor SimBrief niet schatten.",
+"Ik kan de luchthavendataset niet lezen: zonder coördinaten kan ik de duur voor SimBrief niet schatten.","Ik kan de luchthavendataset niet lezen: zonder coördinaten kan ik de duur voor Newsky niet schatten.",
 "Statistieken",
 "Statistieken openen",
 "Statistieken sluiten",
@@ -9433,7 +10102,7 @@ nl:[
 "Weer onderweg",
 "Weer onderweg lezen…",
 "Wind op hoogte (ca. FL350)",
-"Component langs de route",
+"Component langs de route","gemiddelde langs de route","met deze wind","zonder wind",
 "Geschatte tijd",
 "SIGMET onderweg",
 "Geen actief SIGMET onderweg.",
@@ -9455,7 +10124,28 @@ nl:[
 "VATSIM-vliegtuigen en -routes nu niet gelezen: de uren en vluchten hierboven blijven geldig.",
 "Gegevens op dit apparaat opgeslagen: gebruik “Statistieken vernieuwen” om ze opnieuw te lezen.",
 "Duur van de voorgestelde routes afgestemd op de tijden van de simulator.",
-"Knop “Genereren in SimBrief” ook voor de handmatige route."
+"Knop “Genereren in SimBrief” ook voor de handmatige route.",
+"Vluchtbriefing",
+"Briefing kopiëren",
+"Briefing gekopieerd: plak het waar je wilt.",
+"Aanbevolen netwerk",
+"Eerste contact",
+"Startbaan",
+"Landingsbaan",
+"Baan niet vermeld in de ATIS",
+"Geen ATIS actief op deze luchthaven",
+"UTC-tijd en lokale tijd",
+"laden…",
+"Niet beschikbaar",
+"Geen verkeersleider online",
+"1 actief SIGMET op de route",
+"De vluchtbriefing",
+"verschijnt nadat je de route hebt geselecteerd (knop “Vluchtbriefing”, verkeersleiderscontrole, voorgestelde of voorbeeldroute): aanbevolen netwerk, banen en QNH uit de ATIS, eerste contact, wind op hoogte, SIGMET’s en volledige METAR/TAF in één kaart, om te kopiëren of in SimBrief te genereren. De klok bovenaan, naast het tandwiel, toont altijd UTC- en lokale tijd.",
+"Volledige vluchtbriefing: verschijnt nadat je de route hebt geselecteerd en verzamelt in één kaart het aanbevolen netwerk, baan en QNH uit de ATIS, eerste contact, geschatte tijd met wind op hoogte en UTC-aankomsttijd, SIGMET’s op de route en volledige METAR/TAF van vertrek en aankomst, met de knoppen “Briefing kopiëren”, “Voorbereiden voor Newsky” en “Genereren in SimBrief”.",
+"UTC-klok altijd bovenaan zichtbaar, links van het tandwiel, met seconden, lokale tijd en UTC-datum.",
+"Opschrift IVAO ✈ VATSIM bovenaan opnieuw gecentreerd.",
+"Overzichtelijkere interface: de aparte secties METAR/TAF onderaan en “Weer onderweg” zijn verwijderd, alles staat nu in de vluchtbriefing.",
+"VATSIM CTR-sectoren op de kaart gecorrigeerd: als de subsector in de dataset ontbreekt (bijvoorbeeld in Finland) wordt de hele bovenliggende FIR getekend, en als er geen grens bekend is, verschijnt een doorschijnend benaderend gebied rond de positie van de verkeersleider."
 ]
 };
 var PATTERN_I18N={
@@ -9581,7 +10271,8 @@ null,null,null,"points","phases",
 "jusqu’au FL$1",
 "· moyenne sur la route",
 "Chargement de l’historique $1… page $2",
-"Chargement de l’historique $1… plans de vol, page $2"
+"Chargement de l’historique $1… plans de vol, page $2",
+"$1 SIGMET actifs sur la route"
 ],
 
 de:[
@@ -9706,7 +10397,8 @@ null,null,null,"Punkte","Phasen",
 "bis FL$1",
 "· Mittel entlang der Strecke",
 "$1-Verlauf wird geladen… Seite $2",
-"$1-Verlauf wird geladen… Flugpläne, Seite $2"
+"$1-Verlauf wird geladen… Flugpläne, Seite $2",
+"$1 aktive SIGMETs auf der Strecke"
 ],
 
 es:[
@@ -9831,7 +10523,8 @@ null,null,null,"puntos","fases",
 "hasta FL$1",
 "· media a lo largo de la ruta",
 "Cargando el historial $1… página $2",
-"Cargando el historial $1… planes de vuelo, página $2"
+"Cargando el historial $1… planes de vuelo, página $2",
+"$1 SIGMET activos en la ruta"
 ],
 
 pt:[
@@ -9956,7 +10649,8 @@ null,null,null,"pontos","fases",
 "até FL$1",
 "· média ao longo da rota",
 "A carregar o histórico $1… página $2",
-"A carregar o histórico $1… planos de voo, página $2"
+"A carregar o histórico $1… planos de voo, página $2",
+"$1 SIGMET ativos na rota"
 ],
 
 nl:[
@@ -10082,7 +10776,8 @@ null,null,null,"punten","fasen",
 "tot FL$1",
 "· gemiddeld langs de route",
 "$1-geschiedenis laden… pagina $2",
-"$1-geschiedenis laden… vluchtplannen, pagina $2"
+"$1-geschiedenis laden… vluchtplannen, pagina $2",
+"$1 actieve SIGMET’s op de route"
 ]
 };
 
@@ -10090,7 +10785,7 @@ null,null,null,"punten","fasen",
     ".vd-mono,.atc-call,.calls,.icao,.prop-names,.vd-ap-name,.vd-call," +
     ".prop-route,.lang-picker,.maplibregl-ctrl,.fc-call,.msm-label," +
     ".lf-route,.lf-sub,.lf-date,.lf-net,.ev-name,.ev-when,.ev-clock," +
-    ".stats-bar-lab,.stats-bar-val,.st-name";
+    ".stats-bar-lab,.stats-bar-val,.st-name,.clock-time,.bf-val .mono,.bf-sub .mono";
   var ATTRS = ["placeholder", "title", "aria-label"];
   var SUPPORTED = ["it","en","fr","de","es","pt","nl"];
   var LOCALES = {it:"it-IT",en:"en-GB",fr:"fr-FR",de:"de-DE",es:"es-ES",pt:"pt-PT",nl:"nl-NL"};
