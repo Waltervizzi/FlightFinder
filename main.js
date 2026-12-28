@@ -85,15 +85,6 @@ function setupAutoUpdate(win) {
   }
 
   autoUpdater.on('download-progress', (progress) => {
-    if (!progressWin || progressWin.isDestroyed()) {
-      dialog.showMessageBox(win, {
-        type: 'info',
-        title: 'Aggiornamento Flight Finder',
-        message: 'Scaricamento in corso',
-        detail: 'Attendi qualche minuto: quando lo scaricamento finisce ti chiederò di riavviare per installare l\'aggiornamento. Non chiudere l\'app.',
-        buttons: ['Ho capito'],
-      }).catch(() => {});
-    }
     showProgress(progress.percent || 0);
   });
 
