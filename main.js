@@ -128,9 +128,22 @@ if (!gotLock) {
   }
 
   function handleExternal(url) {
-    if (!url || isLocalUrl(url)) return;
+    if (!url || isLocalUrl(url) || url === 'about:blank') return;
+    try {
+      const parsed = new URL(url);
+      if (!['http:', 'https:', 'newsky:'].includes(parsed.protocol)) return;
+    } catch { return; }
     shell.openExternal(url).catch(() => {});
   }
+
+  ipcMain.handle('flight-finder:open-external', async (_event, url) => {
+    try {
+      const parsed = new URL(String(url || ''));
+      if (!['http:', 'https:'].includes(parsed.protocol)) return { ok: false };
+      await shell.openExternal(parsed.toString());
+      return { ok: true };
+    } catch { return { ok: false }; }
+  });
 
   
 function registerNewskyProtocol() {

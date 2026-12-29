@@ -2103,8 +2103,12 @@ dell'ingranaggio delle impostazioni (con l'ora locale
      non ricompare fino alla versione successiva. Se è dovuto anche il
      popup del primo avvio, quello va prima e questo segue alla sua
      chiusura, senza mai sovrapporsi. */
-  var APP_VERSION = "1.4.0";
+  var APP_VERSION = "1.4.1";
   var CHANGELOG = {
+    "1.4.1": [
+      "Corretto “Genera su SimBrief”: ora si apre direttamente il sito SimBrief con la tratta già compilata, senza più il messaggio di Windows che non possiedi l’app.",
+      "Include tutte le novità della 1.4.0: stampa briefing, invio a Fenix EFB, download PDF, amici VATSIM, confronto tratta più chiaro e ATIS senza confusione."
+    ],
     "1.4.0": [
       "Stampa briefing: dal briefing volo puoi aprire l’anteprima e stampare un foglio pulito, senza mappa e pulsanti.",
       "Invia a Fenix EFB: nell’app Windows il documento del briefing si salva direttamente nella cartella Fenix; nel browser viene scaricato e puoi aprire l’EFB Fenix per caricarlo da Documents → My Documents.",
@@ -6477,27 +6481,58 @@ dell'ingranaggio delle impostazioni (con l'ora locale
       "&steh=" + Math.floor(estMin / 60) +
       "&stem=" + (estMin % 60);
   }
+  /* Apertura di un URL esterno finale (mai una scheda vuota da
+     reindirizzare dopo: nell'app Windows una scheda vuota diventa
+     about:blank passato al sistema, che risponde di non avere
+     un'app per aprirlo invece di aprire il sito). Se c'è il ponte
+     desktop uso quello, altrimenti apro l'URL finale nel browser.
+     Con "noopener" window.open restituisce null anche quando la
+     scheda si apre, quindi nel browser non si può distinguere una
+     scheda bloccata da una aperta: l'apertura si considera riuscita
+     se non solleva errori e i messaggi mostrano sempre anche il
+     collegamento diretto con lo stesso URL finale, così la riserva
+     resta disponibile in ogni caso. Il ponte desktop invece può
+     segnalare davvero un fallimento (false o {ok:false}). */
+  function openExternalUrl(url){
+    try {
+      var bridge = window.flightFinderDesktop;
+      if(bridge && typeof bridge.openExternal === "function"){
+        var res = bridge.openExternal(url);
+        if(res && typeof res.then === "function")
+          return res.then(function(r){
+            return r !== false && !(r && r.ok === false);
+          }, function(){ return false; });
+        return Promise.resolve(res !== false && !(res && res.ok === false));
+      }
+    } catch(e){ return Promise.resolve(false); }
+    try { window.open(url, "_blank", "noopener"); }
+    catch(e){ return Promise.resolve(false); }
+    return Promise.resolve(true);
+  }
   function openSimBrief(btn){
     var dep = btn.getAttribute("data-dep"), arr = btn.getAttribute("data-arr");
     var estMin = Math.max(1, Math.round(parseFloat(btn.getAttribute("data-est")) || 0));
     var parts = prepParts(btn);
     var now = new Date();
     var url = simBriefUrl(dep, arr, estMin, now);
-    var win = null;
-    try { win = window.open(url, "_blank"); } catch(e){ win = null; }
-    if(win){
-      try { win.opener = null; } catch(e){}
-      setPrepStatus(parts, "SimBrief aperto in una nuova scheda con " + dep + " → " + arr +
-        ", partenza " + pad2(now.getUTCHours()) + ":" + pad2(now.getUTCMinutes()) +
-        " UTC e durata stimata " + fmtDur(estMin) +
-        " già compilati: scegli aereo e compagnia e genera il piano.", "ok");
-    } else if(parts.status){
-      parts.status.innerHTML = "Il browser ha bloccato la nuova scheda: " +
-        '<a href="' + esc(url) + '" target="_blank" rel="noopener">apri SimBrief con la tratta ' +
-        esc(dep) + " → " + esc(arr) + " già compilata</a>.";
-      parts.status.className = "prep-status warn";
-      parts.status.hidden = false;
-    }
+    openExternalUrl(url).then(function(opened){
+      if(opened){
+        setPrepStatus(parts, "SimBrief aperto in una nuova scheda con " + dep + " → " + arr +
+          ", partenza " + pad2(now.getUTCHours()) + ":" + pad2(now.getUTCMinutes()) +
+          " UTC e durata stimata " + fmtDur(estMin) +
+          " già compilati: scegli aereo e compagnia e genera il piano.", "ok");
+        if(parts.status)
+          parts.status.innerHTML += ' <a href="' + esc(url) +
+            '" target="_blank" rel="noopener">apri SimBrief con la tratta ' +
+            esc(dep) + " → " + esc(arr) + " già compilata</a>.";
+      } else if(parts.status){
+        parts.status.innerHTML = "Il browser ha bloccato la nuova scheda: " +
+          '<a href="' + esc(url) + '" target="_blank" rel="noopener">apri SimBrief con la tratta ' +
+          esc(dep) + " → " + esc(arr) + " già compilata</a>.";
+        parts.status.className = "prep-status warn";
+        parts.status.hidden = false;
+      }
+    });
   }
 
   /* "Genera su SimBrief" nella verifica tratta manuale: stesso dispatch
@@ -6516,6 +6551,11 @@ dell'ingranaggio delle impostazioni (con l'ora locale
     if(!btn) return;
     var r = routeIcaos();
     btn.disabled = !(r.dep.length === 4 && r.arr.length === 4 && r.dep !== r.arr);
+    /* Precarico le coordinate appena la tratta è valida, così al clic
+       l'URL SimBrief finale è già calcolabile e si apre subito,
+       senza schede vuote intermedie. */
+    if(!btn.disabled && !airportsData)
+      loadAirports().catch(function(){});
   }
   ["depIcao", "arrIcao"].forEach(function(id){
     $(id).addEventListener("input", refreshRouteSimBriefBtn);
@@ -6537,18 +6577,17 @@ dell'ingranaggio delle impostazioni (con l'ora locale
       setRouteStatus("Partenza e arrivo sono uguali: metti due aeroporti diversi per confrontare la tratta.", true);
       return;
     }
-    var btn = this;
-    btn.disabled = true;
-    /* Apro subito la scheda vuota, cosi il browser non la blocca mentre
-       leggo le coordinate per stimare la durata; poi la mando a SimBrief. */
-    var win = null;
-    try { win = window.open("", "_blank"); } catch(e){ win = null; }
-    if(win){ try { win.opener = null; } catch(e){} }
-    loadAirports().then(function(data){
-      refreshRouteSimBriefBtn();
+    /* Mai una scheda vuota da reindirizzare: nell'app Windows
+       diventerebbe about:blank passato al sistema, che dice di non
+       possedere un'app per aprirlo. Calcolo prima l'URL SimBrief
+       finale e apro solo quello (ponte desktop se c'è, altrimenti
+       nuova scheda del browser); se l'apertura fallisce resta il
+       collegamento con lo stesso URL finale. Le coordinate sono
+       precaricate appena la tratta è valida, quindi di solito
+       l'apertura avviene subito dentro il clic. */
+    function openRouteSimBrief(data){
       var a = data[dep], b = data[arr];
       if(!a || !b){
-        if(win) win.close();
         setRouteStatus("Non trovo " + (!a ? dep : arr) +
           " nel dataset degli aeroporti: controlla il codice ICAO.", true);
         return;
@@ -6556,26 +6595,37 @@ dell'ingranaggio delle impostazioni (con l'ora locale
       var estMin = Math.max(1, Math.round(estimateBlockMin(distNm(a, b))));
       var now = new Date();
       var url = simBriefUrl(dep, arr, estMin, now);
-      var nav = null;
-      if(win){ try { nav = win.open(url, "_self"); } catch(e){ nav = null; } }
-      if(nav){
-        setRouteStatus("SimBrief aperto in una nuova scheda con " + dep + " → " + arr +
-          ", partenza " + pad2(now.getUTCHours()) + ":" + pad2(now.getUTCMinutes()) +
-          " UTC e durata stimata " + fmtDur(estMin) +
-          " già compilati: scegli aereo e compagnia e genera il piano.");
-      } else {
-        if(win) win.close();
-        var el = $("routeStatus");
-        el.innerHTML = "Il browser ha bloccato la nuova scheda: " +
-          '<a href="' + esc(url) + '" target="_blank" rel="noopener">apri SimBrief con la tratta ' +
-          esc(dep) + " → " + esc(arr) + " già compilata</a>.";
-        el.className = "statusline err";
-      }
-    }).catch(function(){
-      refreshRouteSimBriefBtn();
-      if(win) win.close();
-      setRouteStatus("Non riesco a leggere il dataset degli aeroporti: senza coordinate non posso stimare la durata per SimBrief.", true);
-    });
+      openExternalUrl(url).then(function(opened){
+        if(opened){
+          setRouteStatus("SimBrief aperto in una nuova scheda con " + dep + " → " + arr +
+            ", partenza " + pad2(now.getUTCHours()) + ":" + pad2(now.getUTCMinutes()) +
+            " UTC e durata stimata " + fmtDur(estMin) +
+            " già compilati: scegli aereo e compagnia e genera il piano.");
+          $("routeStatus").innerHTML += ' <a href="' + esc(url) +
+            '" target="_blank" rel="noopener">apri SimBrief con la tratta ' +
+            esc(dep) + " → " + esc(arr) + " già compilata</a>.";
+        } else {
+          var el = $("routeStatus");
+          el.innerHTML = "Il browser ha bloccato la nuova scheda: " +
+            '<a href="' + esc(url) + '" target="_blank" rel="noopener">apri SimBrief con la tratta ' +
+            esc(dep) + " → " + esc(arr) + " già compilata</a>.";
+          el.className = "statusline err";
+        }
+      });
+    }
+    if(airportsData){
+      openRouteSimBrief(airportsData);
+    } else {
+      var btn = this;
+      btn.disabled = true;
+      loadAirports().then(function(data){
+        refreshRouteSimBriefBtn();
+        openRouteSimBrief(data);
+      }).catch(function(){
+        refreshRouteSimBriefBtn();
+        setRouteStatus("Non riesco a leggere il dataset degli aeroporti: senza coordinate non posso stimare la durata per SimBrief.", true);
+      });
+    }
   });
   function setPlanStatus(msg, isErr){
     var el = $("planStatus");
@@ -12821,7 +12871,9 @@ setTimeout(function(){
   "ATIS senza confusione: per l’aeroporto di partenza vedi solo l’ATIS di partenza e per quello di arrivo solo l’ATIS di arrivo; se l’ATIS è unico/combinato resta visibile.": "No more ATIS confusion: at the departure airport you only see the departure ATIS and at the arrival airport only the arrival ATIS; a single/combined ATIS remains visible.",
   "Corretto il caricamento del dettaglio a terra degli aeroporti sulla mappa VATSIM.": "Fixed airport ground-detail loading on the VATSIM map.",
   "Mappa stradale senza scritta API KEY: la base Stradale non mostra più la filigrana API KEY.": "Road map without the API KEY label: the Streets basemap no longer shows the API KEY watermark.",
-  "Chiudendo la scheda di un aereo trovato con la ricerca sulla mappa, il messaggio di ricerca trovata si cancella.": "Closing the card of an aircraft found with map search now clears the search-found message."
+  "Chiudendo la scheda di un aereo trovato con la ricerca sulla mappa, il messaggio di ricerca trovata si cancella.": "Closing the card of an aircraft found with map search now clears the search-found message.",
+  "Corretto “Genera su SimBrief”: ora si apre direttamente il sito SimBrief con la tratta già compilata, senza più il messaggio di Windows che non possiedi l’app.": "Fixed “Generate in SimBrief”: the SimBrief website now opens directly with the route already filled in, with no more Windows message saying you don't have the app.",
+  "Include tutte le novità della 1.4.0: stampa briefing, invio a Fenix EFB, download PDF, amici VATSIM, confronto tratta più chiaro e ATIS senza confusione.": "Includes all the 1.4.0 features: print briefing, send to Fenix EFB, PDF download, VATSIM friends, clearer route comparison and no more ATIS confusion."
 };
 
   /* Frasi composte con dati variabili (numeri, callsign, codici ICAO,
@@ -13449,7 +13501,9 @@ fr:[
 "ATIS sans confusion : à l’aéroport de départ, vous ne voyez que l’ATIS de départ et à l’aéroport d’arrivée que l’ATIS d’arrivée ; un ATIS unique/combiné reste visible.",
 "Correction du chargement du détail au sol des aéroports sur la carte VATSIM.",
 "Carte routière sans mention API KEY : le fond Rues n’affiche plus le filigrane API KEY.",
-"La fermeture de la fiche d’un avion trouvé avec la recherche sur la carte efface désormais le message de recherche trouvée."
+"La fermeture de la fiche d’un avion trouvé avec la recherche sur la carte efface désormais le message de recherche trouvée.",
+"Correction de « Générer dans SimBrief » : le site SimBrief s’ouvre désormais directement avec la route déjà remplie, sans le message de Windows disant que vous ne possédez pas l’application.",
+"Comprend toutes les nouveautés de la 1.4.0 : impression du briefing, envoi vers Fenix EFB, téléchargement PDF, amis VATSIM, comparaison de route plus claire et ATIS sans confusion."
 ],
 
 de:[
@@ -13782,7 +13836,9 @@ de:[
 "ATIS ohne Verwechslung: Am Abflugflughafen siehst du nur die Abflug-ATIS und am Zielflughafen nur die Ankunfts-ATIS; eine einzelne/kombinierte ATIS bleibt sichtbar.",
 "Laden der Bodendetails von Flughäfen auf der VATSIM-Karte korrigiert.",
 "Straßenkarte ohne API-KEY-Schriftzug: Die Basiskarte Straßen zeigt kein API-KEY-Wasserzeichen mehr.",
-"Beim Schließen der Karte eines per Kartensuche gefundenen Flugzeugs wird die Gefunden-Meldung jetzt gelöscht."
+"Beim Schließen der Karte eines per Kartensuche gefundenen Flugzeugs wird die Gefunden-Meldung jetzt gelöscht.",
+"„In SimBrief erstellen“ korrigiert: Die SimBrief-Website öffnet sich jetzt direkt mit bereits ausgefüllter Route, ohne die Windows-Meldung, dass du die App nicht besitzt.",
+"Enthält alle Neuerungen der 1.4.0: Briefing drucken, an Fenix EFB senden, PDF-Download, VATSIM-Freunde, klarerer Routenvergleich und ATIS ohne Verwechslung."
 ],
 
 es:[
@@ -14115,7 +14171,9 @@ es:[
 "ATIS sin confusión: en el aeropuerto de salida solo ves el ATIS de salida y en el de llegada solo el ATIS de llegada; un ATIS único/combinado sigue visible.",
 "Corregida la carga del detalle en tierra de los aeropuertos en el mapa VATSIM.",
 "Mapa de carreteras sin el texto API KEY: la base Calles ya no muestra la marca de agua API KEY.",
-"Al cerrar la ficha de un avión encontrado con la búsqueda en el mapa, el mensaje de búsqueda encontrada ahora se borra."
+"Al cerrar la ficha de un avión encontrado con la búsqueda en el mapa, el mensaje de búsqueda encontrada ahora se borra.",
+"Corregido «Generar en SimBrief»: ahora el sitio de SimBrief se abre directamente con la ruta ya completada, sin el mensaje de Windows de que no tienes la aplicación.",
+"Incluye todas las novedades de la 1.4.0: imprimir briefing, enviar a Fenix EFB, descarga en PDF, amigos VATSIM, comparación de ruta más clara y ATIS sin confusión."
 ],
 
 pt:[
@@ -14448,7 +14506,9 @@ pt:[
 "ATIS sem confusão: no aeroporto de partida vê apenas o ATIS de partida e no de chegada apenas o ATIS de chegada; um ATIS único/combinado continua visível.",
 "Corrigido o carregamento do detalhe no solo dos aeroportos no mapa VATSIM.",
 "Mapa rodoviário sem o texto API KEY: a base Estradas já não mostra a marca de água API KEY.",
-"Ao fechar a ficha de um avião encontrado com a pesquisa no mapa, a mensagem de pesquisa encontrada é agora apagada."
+"Ao fechar a ficha de um avião encontrado com a pesquisa no mapa, a mensagem de pesquisa encontrada é agora apagada.",
+"Corrigido «Gerar no SimBrief»: o site do SimBrief abre agora diretamente com a rota já preenchida, sem a mensagem do Windows a dizer que não tem a aplicação.",
+"Inclui todas as novidades da 1.4.0: imprimir briefing, enviar para Fenix EFB, download em PDF, amigos VATSIM, comparação de rota mais clara e ATIS sem confusão."
 ],
 
 nl:[
@@ -14782,7 +14842,9 @@ nl:[
 "ATIS zonder verwarring: op de vertrekluchthaven zie je alleen de vertrek-ATIS en op de aankomstluchthaven alleen de aankomst-ATIS; een enkele/gecombineerde ATIS blijft zichtbaar.",
 "Het laden van grondgegevens van luchthavens op de VATSIM-kaart is gecorrigeerd.",
 "Wegenkaart zonder API KEY-tekst: de basiskaart Straten toont geen API KEY-watermerk meer.",
-"Bij het sluiten van de kaart van een vliegtuig dat via kaartzoeken is gevonden, wordt het gevonden-bericht nu gewist."
+"Bij het sluiten van de kaart van een vliegtuig dat via kaartzoeken is gevonden, wordt het gevonden-bericht nu gewist.",
+"“Genereren in SimBrief” gecorrigeerd: de SimBrief-website opent nu direct met de route al ingevuld, zonder de Windows-melding dat je de app niet hebt.",
+"Bevat alle nieuwigheden van 1.4.0: briefing afdrukken, verzenden naar Fenix EFB, PDF-download, VATSIM-vrienden, duidelijkere routevergelijking en ATIS zonder verwarring."
 ]
 };
 var PATTERN_I18N={
