@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, dialog } = require('electron');
+const { app, BrowserWindow, shell, dialog, ipcMain } = require('electron');
 const fs = require('fs');
 const { execFile } = require('child_process');
 const path = require('path');
@@ -151,6 +151,49 @@ function registerNewskyProtocol() {
   run(['add', 'HKCU\\Software\\Classes\\newsky\\shell\\open\\command', '/ve', '/d', '"' + exe + '" "%1"', '/f']);
 }
 
+const FENIX_DOCUMENTS_DIR = 'C:\\ProgramData\\Fenix\\EFB\\Documents';
+
+function safeFenixFilename(filename) {
+  const base = path.basename(String(filename || 'Flight-Finder-Briefing.md'))
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-')
+    .trim();
+  const safe = base || 'Flight-Finder-Briefing.md';
+  return /\.(md|pdf)$/i.test(safe) ? safe : `${safe}.md`;
+}
+
+ipcMain.handle('flight-finder:save-fenix-document', async (_event, payload) => {
+  const filename = safeFenixFilename(payload && payload.filename);
+  const content = payload && payload.content;
+  if (typeof content !== 'string' || content.length > 2_000_000) {
+    return { ok: false, error: 'invalid-content' };
+  }
+
+  const targetPath = path.join(FENIX_DOCUMENTS_DIR, filename);
+  try {
+    await fs.promises.mkdir(FENIX_DOCUMENTS_DIR, { recursive: true });
+    await fs.promises.writeFile(targetPath, content, 'utf8');
+    return { ok: true, path: targetPath };
+  } catch (error) {
+    // Se Windows blocca la scrittura diretta, apri comunque la finestra
+    // di salvataggio gia' posizionata nella cartella documenti del Fenix,
+    // mai sul Desktop.
+    const result = await dialog.showSaveDialog(mainWindow, {
+      title: 'Salva briefing per Fenix EFB',
+      defaultPath: targetPath,
+      filters: [
+        { name: 'Documento Fenix EFB', extensions: ['md', 'pdf'] },
+        { name: 'Tutti i file', extensions: ['*'] },
+      ],
+    });
+    if (result.canceled || !result.filePath) {
+      return { ok: false, canceled: true, error: String(error && error.message || error) };
+    }
+    await fs.promises.mkdir(path.dirname(result.filePath), { recursive: true });
+    await fs.promises.writeFile(result.filePath, content, 'utf8');
+    return { ok: true, path: result.filePath };
+  }
+});
+
 function createWindow() {
     mainWindow = new BrowserWindow({
       width: 1280,
@@ -163,6 +206,7 @@ function createWindow() {
         nodeIntegration: false,
         contextIsolation: true,
         sandbox: true,
+        preload: path.join(__dirname, 'preload.js'),
       },
     });
     mainWindow.setMenuBarVisibility(false);
